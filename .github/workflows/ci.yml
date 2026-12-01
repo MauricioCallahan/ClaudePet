@@ -1,0 +1,21 @@
+# CI: GitHub runs this on every push and PR. Its pass/fail is the "CI green?" check.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [development, production]
+
+jobs:
+  test:
+    runs-on: windows-latest   # ClaudePet is a Windows app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npm test
+      - run: npm run e2e

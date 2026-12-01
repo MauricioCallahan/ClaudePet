@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22   # electron 45 needs Node 22.12+
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps
@@ -32,10 +32,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22   # Claude Code 2.1.198+ needs Node 22; on Node 20 npm quietly installs 2.1.197
           cache: npm
       - run: npm ci
-      - run: npm install -g @anthropic-ai/claude-code
+      # Pinned so CI runs a known CLI; bump on purpose. --engine-strict fails here on a Node mismatch, not later in the tests.
+      - run: npm install -g --engine-strict @anthropic-ai/claude-code@2.1.333
+      - run: claude --version
       - run: npm run e2e:real
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

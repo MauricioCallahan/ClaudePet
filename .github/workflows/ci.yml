@@ -25,9 +25,9 @@ jobs:
     # Automatically skips real test if the fake bridge fails. If one of the tests fail, real won't run. Remove this if you want to run both tests.
     needs: test
     runs-on: windows-latest
-    concurrency: 
+    concurrency:
       group: e2e-real-${{ github.event.pull_request.number }}
-      cancel-in-progress: true # New push cancels old run. 
+      cancel-in-progress: true # New push cancels old run.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

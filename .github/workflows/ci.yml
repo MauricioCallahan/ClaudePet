@@ -19,3 +19,23 @@ jobs:
       - run: npx playwright install --with-deps
       - run: npm test
       - run: npm run e2e
+# Claude testing that uses real Claude.
+  e2e-real:
+    if: github.event_name == 'pull_request' && github.base_ref == 'development' && github.event.pull_request.head.repo.full_name == github.repository
+    # Automatically skips real test if the fake bridge fails. If one of the tests fail, real won't run. Remove this if you want to run both tests.
+    needs: test
+    runs-on: windows-latest
+    concurrency: 
+      group: e2e-real-${{ github.event.pull_request.number }}
+      cancel-in-progress: true # New push cancels old run. 
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: npm run e2e:real
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

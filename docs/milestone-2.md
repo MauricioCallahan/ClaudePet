@@ -66,7 +66,7 @@ Before starting: run Opus in plan mode once to design the bridge and chat store 
 
 ## Bullet 5: previous chats
 
-- [x] **M2-5.1 Chat store.** Grow the M1 stub into a real store in `%APPDATA%\ClaudePet`: chat id, title, created/updated dates, Claude session id and messages. Writes are atomic (temp file + rename, as in settings).
+- [x] **M2-5.1 Chat store.** Grow the M1 stub into a real store in `%APPDATA%\Promptling`: chat id, title, created/updated dates, Claude session id and messages. Writes are atomic (temp file + rename, as in settings).
   _Done when:_ chats and messages survive restarts and a crash mid-write.
 - [x] **M2-5.2 Chat list panel.** A list inside the box (toggled from the header) showing chats newest first.
   _Done when:_ you can open the list and see all chats.

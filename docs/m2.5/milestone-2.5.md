@@ -1,14 +1,14 @@
 # Milestone 2.5: pet icons
 
-Goal: give the chat box its character. A small pet icon sits on top of the box, centered, as in Codex Pets, and shows what Claude is doing, using a pet package format modeled on Codex Pets, installed under `%APPDATA%\ClaudePet\pets\`.
+Goal: give the chat box its character. A small pet icon sits on top of the box, centered, as in Codex Pets, and shows what Claude is doing, using a pet package format modeled on Codex Pets, installed under `%APPDATA%\Promptling\pets\`.
 
 Task IDs follow `M2.5-<bullet>.<task>`. One commit per task. Run /ponytail-review once after each bullet (see CLAUDE.md).
 
-Before starting: run Opus in plan mode once to design the pet loader and the pet window together. Reference: the "Claude Pet: installable pet format" doc from the Codex pets research thread.
+Before starting: run Opus in plan mode once to design the pet loader and the pet window together. Reference: the "Promptling: installable pet format" doc from the Codex pets research thread.
 
 **Done when** the default built-in pet sits centered on top of the chat box, follows it when you drag, switches to thinking while Claude replies and back to idle when it's done, the box opens as the compact pet bar and grows into the chat as you talk (Codex style), you can switch pets from a visual picker, and a Codex-style pet zip (for example Crosspost Buddy) dropped onto the pet installs and shows it.
 
-Pet layout (same in `assets/pets/` and `%APPDATA%\ClaudePet\pets\`):
+Pet layout (same in `assets/pets/` and `%APPDATA%\Promptling\pets\`):
 
 ```
 pets/
@@ -45,13 +45,13 @@ pets/
 - [x] **M2.5-2.5 Format tests.** Fixtures: one valid pet, one with a broken `pet.json`, one with a wrong-size sheet, one with extra fields.
   _Done when:_ `npm test` covers all four fixtures.
 
-## Bullet 3: installed pets in %APPDATA%\ClaudePet\pets
+## Bullet 3: installed pets in %APPDATA%\Promptling\pets
 
-- [x] **M2.5-3.1 Pets folder.** Create `%APPDATA%\ClaudePet\pets\` on startup (inside `userData`). Each pet lives in `pets\<id>\`.
+- [x] **M2.5-3.1 Pets folder.** Create `%APPDATA%\Promptling\pets\` on startup (inside `userData`). Each pet lives in `pets\<id>\`.
   _Done when:_ the folder exists after first launch and nothing breaks if it is empty.
 - [x] **M2.5-3.2 Built-in pets.** Ship one or more pets in `assets/pets/<id>/` (copied into the build by `scripts/copy-assets.js`), each folder named after its `id`, with one marked as the default. Built-in pets are always available and are never copied into the user folder.
   _Done when:_ a fresh install lists every built-in pet and shows the default one, with no files in the pets folder.
-- [x] **M2.5-3.3 Scan installed pets.** `listPets()` reads every folder in the pets folder, and also Codex's pets folder (`%CODEX_HOME%\pets\`, default `%USERPROFILE%\.codex\pets\`) read-only if it exists, so `npx codex-pets add <id>` works with no extra setup. Each folder is validated with the bullet 2 code, and the good ones are returned plus a list of skipped folders with reasons. A folder whose name doesn't match its `id` is skipped. If the same id is in both places, the ClaudePet copy wins, and no user or Codex pet replaces a built-in id. ClaudePet never writes to or deletes from the Codex folder.
+- [x] **M2.5-3.3 Scan installed pets.** `listPets()` reads every folder in the pets folder, and also Codex's pets folder (`%CODEX_HOME%\pets\`, default `%USERPROFILE%\.codex\pets\`) read-only if it exists, so `npx codex-pets add <id>` works with no extra setup. Each folder is validated with the bullet 2 code, and the good ones are returned plus a list of skipped folders with reasons. A folder whose name doesn't match its `id` is skipped. If the same id is in both places, the Promptling copy wins, and no user or Codex pet replaces a built-in id. Promptling never writes to or deletes from the Codex folder.
   _Done when:_ copying a valid Codex-style pet folder into either folder makes it appear in the list (`npx codex-pets add crosspost-buddy` shows it after Refresh pets), a broken one is skipped with a logged reason, and a missing Codex folder causes no error.
 - [x] **M2.5-3.4 Visual pet picker.** A small picker window showing every built-in and installed pet as a grid of previews (the first idle frame, the top-left 192x208 cell of each sheet) with its `displayName`. Open it from a **Pet** submenu in the Chats tray menu, which also has "Hide pet". Choosing a pet saves `pet.id` and swaps the pet at once.
   _Done when:_ switching pets in the picker changes the icon without a restart, and the choice survives a restart.
@@ -75,9 +75,9 @@ pets/
 
 - [x] **M2.5-5.1 Read and check the zip.** `readPetZip(path)` uses `yauzl` to list the entries without extracting. Accept both files at the top level (like Crosspost Buddy) or inside one folder. Reject absolute paths, `../`, more than 10 files, a zip over 20 MB or an unpacked size over 50 MB. Then run `parsePetJson` and the sprite sheet check from bullet 2. The `id` must be a safe lowercase folder name.
   _Done when:_ tests accept a good zip and reject a zip with no `pet.json`, a `../` path, a wrong-size sheet, a bad id and one that's too large.
-- [x] **M2.5-5.2 Install into the pets folder.** `installPet(path)` extracts into a temp folder under `userData`, then renames it to `%APPDATA%\ClaudePet\pets\<id>\`, named after the `id` in `pet.json` (the same layout as `assets/pets/`). If anything fails, the temp folder is deleted and nothing changes. An id that matches a built-in pet is refused.
+- [x] **M2.5-5.2 Install into the pets folder.** `installPet(path)` extracts into a temp folder under `userData`, then renames it to `%APPDATA%\Promptling\pets\<id>\`, named after the `id` in `pet.json` (the same layout as `assets/pets/`). If anything fails, the temp folder is deleted and nothing changes. An id that matches a built-in pet is refused.
   _Done when:_ installing a pet zip creates `pets\<id>\pet.json` and `pets\<id>\spritesheet.webp`, and a failed or interrupted install leaves no half-installed folder.
-- [x] **M2.5-5.3 Install from the picker or tray.** An "Install pet from zipâ€¦" button in the pet picker (and the same item in the Pet submenu) opens a file picker for `.zip` and `.claudepet` files. If that id is already installed, ask "Replace the existing pet?". On success, rescan, switch to the new pet and show it in the picker.
+- [x] **M2.5-5.3 Install from the picker or tray.** An "Install pet from zipâ€¦" button in the pet picker (and the same item in the Pet submenu) opens a file picker for `.zip` and `.promptling` files. If that id is already installed, ask "Replace the existing pet?". On success, rescan, switch to the new pet and show it in the picker.
   _Done when:_ choosing a pet zip shows the new pet on top of the chat box and in the picker without a restart.
 - [x] **M2.5-5.4 Drop onto the pet.** Dropping a zip onto the pet icon (or the picker) installs it the same way: the preload gets the path with `webUtils.getPathForFile` and main calls `installPet`. The pet window still never takes focus. A bad zip shows the reason in a tray balloon.
   _Done when:_ dragging a pet zip onto the pet installs and shows it, and a bad zip shows the error.

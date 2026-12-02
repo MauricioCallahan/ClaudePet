@@ -15,7 +15,7 @@ const exe = findClaude(process.env, fs.existsSync, os.homedir());
 const configDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 
 test('real Claude Code: a failed turn is taken out of the transcript and the session still resumes', { skip: !exe && 'Claude Code is not installed', timeout: 300_000 }, async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-real-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-real-'));
   const cwd = path.join(dir, 'workspace');
   let session: string | undefined;
   const sizes: number[] = []; // the transcript's size each time the bridge asks for it: before a turn, and in the undo

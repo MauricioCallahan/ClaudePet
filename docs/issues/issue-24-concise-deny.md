@@ -1,6 +1,6 @@
 # Issue #24: Denied tool: Claude answers in one short sentence
 
-https://github.com/MauricioCallahan/ClaudePet/issues/24 (label: update)
+https://github.com/MauricioCallahan/Promptling/issues/24 (label: update)
 
 ## Goal
 When a tool is denied (Deny on the card, a `deny` rule, or the 5-minute timeout), Claude acknowledges it in one short sentence and explains more only when asked.
@@ -15,7 +15,7 @@ Phrase it as the user's preference, not a command: an instruction-like tool resu
 const BRIEF = ' Tell the user in one short sentence; explain more or suggest alternatives only if they ask.';
 export const DENIED = 'The user denied this tool call.' + BRIEF;
 export const TIMED_OUT = 'The user did not answer within 5 minutes, so the tool was not run.' + BRIEF;
-export const RULE_DENIED = 'A rule in ClaudePet settings denies this tool.' + BRIEF;
+export const RULE_DENIED = 'A rule in Promptling settings denies this tool.' + BRIEF;
 ```
 
 `STOPPED` stays as it is: Stop kills the reply, so Claude never answers it.

@@ -1,10 +1,10 @@
-# ClaudePet: MVP plan and roadmap
+# Promptling: MVP plan and roadmap
 
 _Draft for review, 2026-11-06_
 
 ## Goal
 
-ClaudePet is a desktop companion for Windows. It floats above your other windows and lets you chat with Claude from anywhere, without opening the Claude app or a browser. Later it will also connect to VS Code and to Claude's tools and connectors.
+Promptling is a desktop companion for Windows. It floats above your other windows and lets you chat with Claude from anywhere, without opening the Claude app or a browser. Later it will also connect to VS Code and to Claude's tools and connectors.
 
 ## How it works
 
@@ -34,12 +34,12 @@ You ──▶ Pet window (Electron) ──▶ Claude Code (hidden, in the backgr
 - The bridge starts Claude Code, streams replies, keeps the session id so the conversation continues, and supports New chat.
 - Tools are turned off, so the pet can only chat.
 - Clear messages for common errors: Claude Code not installed, not signed in, usage limit reached, or no network.
-- **Previous chats:** every conversation started in the pet is saved locally in `%APPDATA%\ClaudePet`, with its title, date and Claude Code session id. A chat list inside the chat box lets you search and reopen any of them. Reopening a chat shows its messages and continues the same Claude conversation. You can also rename or delete chats.
+- **Previous chats:** every conversation started in the pet is saved locally in `%APPDATA%\Promptling`, with its title, date and Claude Code session id. A chat list inside the chat box lets you search and reopen any of them. Reopening a chat shows its messages and continues the same Claude conversation. You can also rename or delete chats.
 
 ### Milestone 2.5: pet icons
 - A **pet icon** sits centered on top of the chat box, like a Codex pet, and moves with it. This is the pet's character: it shows what Claude is doing (idle, thinking, replied, error) by switching rows of its sprite sheet.
 - **Pet package format**, modeled on Codex Pets: a pet is a folder holding a small `pet.json` (id, display name, description, sprite sheet path) and one sprite sheet (an 8-column grid of 192x208 frames, one row per state). Fields the loader doesn't know are ignored.
-- Pets are installed under `%APPDATA%\ClaudePet\pets\<id>\` (one folder per pet, named after its id). ClaudePet ships with one or more built-in pets in `assets/pets/`, and a visual picker lets you switch between them.
+- Pets are installed under `%APPDATA%\Promptling\pets\<id>\` (one folder per pet, named after its id). Promptling ships with one or more built-in pets in `assets/pets/`, and a visual picker lets you switch between them.
 - **Install from a zip:** drop a Codex-style pet zip onto the pet, or use "Install pet from zip…", and it is checked, unpacked into the pets folder and shown.
 - The chosen pet is saved in settings, and the pet falls back to the default built-in pet if a package is missing or broken.
 - **Compact pet bar (Codex style), last in 2.5 once the pets work:** the box opens small, as the pet on a pill with New chat and View chats buttons. New chat morphs it into a one-line "Start new chat" input, View chats morphs it straight into the last chat, and the window grows into the full chat as you and Claude talk.
@@ -49,7 +49,7 @@ Only connectors and tools, in chat mode (Code mode in v0.3 keeps your own Claude
 - **Web tools:** turn on web search and web fetch for pet chats in settings. Off by default, so chats stay tool-free until you choose.
 - **Tool activity:** the chat shows a small line while a tool runs ("Searching the web…") that stays as a done line, and the pet switches to a busy row while it works.
 - **Approvals in the chat box:** when Claude wants to use a tool, a card asks **Allow once**, **Allow for this chat** or **Deny**, and the pet waits with you. No answer means deny, so a chat never hangs. Rules in `settings.json` can always allow a tool.
-- **Your own MCP servers:** add servers to `%APPDATA%\ClaudePet\mcp.json` in Claude Code's `.mcp.json` format and turn each on or off.
+- **Your own MCP servers:** add servers to `%APPDATA%\Promptling\mcp.json` in Claude Code's `.mcp.json` format and turn each on or off.
 - **claude.ai connectors:** use the connectors already on your claude.ai account (Gmail, Drive, Calendar) if headless Claude Code exposes them. Starts with a spike; moves to v0.4 if it can't work.
 - **Tools and connectors menu:** a tray submenu and a small indicator in the chat box to see and switch everything, plus "Open mcp.json" and "Reload connectors".
 
@@ -75,7 +75,7 @@ Only how the pet and the compact chat look and behave, no new Claude features. D
 | v0.2 | Comfort | Settings panel (hotkey, pet size, model picker, custom instructions), a reply detail setting (`detail`: concise, normal or detailed; concise by default for the compact box; tasks in `docs/v0.2-reply-detail.md`), a notification when a reply is ready while the pet is hidden, pasting images |
 | v0.3 | VS Code | A Chat/Code toggle per chat, as in the Claude app (Code mode: tools on, your Claude Code setup, a project folder the chat keeps, since Claude Code stores sessions per folder). Point Claude Code at your open workspace, use the IDE integration, let the pet see your current file and selection, approve edits from the bubble |
 | v0.4 | Skills | Claude Code skills in pet chats (web tools, MCP servers and connectors moved to Milestone 2.6) |
-| v0.5 | More pets | More ways to add pets on top of the Milestone 2.5 pet icons and zip install: our own `npx` pet installer (a name like `claudepet-pets`, working like `npx codex-pets add`; until then the existing `codex-pets` tool works with `CODEX_HOME` set to `%APPDATA%\ClaudePet`), `ClaudePet.exe --install-pet <url or file>`, a `claudepet://` install link, and an optional voice |
+| v0.5 | More pets | More ways to add pets on top of the Milestone 2.5 pet icons and zip install: our own `npx` pet installer (a name like `promptling-pets`, working like `npx codex-pets add`; until then the existing `codex-pets` tool works with `CODEX_HOME` set to `%APPDATA%\Promptling`), `Promptling.exe --install-pet <url or file>`, a `promptling://` install link, and an optional voice |
 | Later | Reach | API-key bridge, macOS build, an "open in Claude app" button |
 
 ## Risks and how we handle them

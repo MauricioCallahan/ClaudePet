@@ -4,9 +4,9 @@ export type McpServer = Record<string, unknown>;
 export type McpConfig = { servers: Record<string, McpServer> } | { error: string };
 
 // The name becomes part of a tool name (mcp__<name>__<tool>) and of an --allowedTools argument through a shell:
-// no "__" (it separates the parts) and no trailing "_", and "claudepet" is the approval server's own.
+// no "__" (it separates the parts) and no trailing "_", and "promptling" is the approval server's own.
 const NAME = /^[a-z0-9](?:[a-z0-9_-]{0,62}[a-z0-9-])?$/;
-export const RESERVED = 'claudepet';
+export const RESERVED = 'promptling';
 
 // What Claude Code reports about one server on the init line of a run: connected, failed, needs-auth, or invalid
 // (listed in mcp_server_errors with a message). The init line gives no reason for a failed server, only its status.
@@ -17,7 +17,7 @@ export interface McpStatus {
 }
 
 // mcp_servers and mcp_server_errors from an init line; undefined when it has neither (an older or odd shape).
-// The approval server is ClaudePet's own and is left out.
+// The approval server is Promptling's own and is left out.
 export function parseMcpStatus(init: any): McpStatus[] | undefined {
   const servers = init?.mcp_servers;
   const errors = init?.mcp_server_errors;
@@ -76,7 +76,7 @@ export function parseMcpConfig(text: string): McpConfig {
   const list = (v as { mcpServers?: unknown } | null)?.mcpServers;
   if (!list || typeof list !== 'object' || Array.isArray(list)) return { error: 'mcp.json needs an "mcpServers" object.' };
   for (const [name, entry] of Object.entries(list)) {
-    if (name === RESERVED) return { error: `"${RESERVED}" is reserved for ClaudePet's own approval server; pick another name.` };
+    if (name === RESERVED) return { error: `"${RESERVED}" is reserved for Promptling's own approval server; pick another name.` };
     if (!NAME.test(name) || name.includes('__')) return { error: `Server name "${name}" is not allowed: use lowercase letters, digits, "-" and single "_".` };
     const bad = checkEntry(name, entry);
     if (bad) return { error: bad };

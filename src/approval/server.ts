@@ -1,17 +1,17 @@
-// The approval MCP server. Claude Code starts it from mcp-run.json (as ClaudePet.exe with ELECTRON_RUN_AS_NODE=1) and calls
-// its one tool, approve, before any tool that needs asking. Each call goes to ClaudePet's main process over a named pipe,
+// The approval MCP server. Claude Code starts it from mcp-run.json (as Promptling.exe with ELECTRON_RUN_AS_NODE=1) and calls
+// its one tool, approve, before any tool that needs asking. Each call goes to Promptling's main process over a named pipe,
 // with the one-time token from the env, and waits for the answer. Node-only: no Electron, no dependencies.
 import net from 'node:net';
 import readline from 'node:readline';
 import { decide, NO_ANSWER, toVerdict, type Verdict } from './decide';
 
-const PIPE = process.env.CLAUDEPET_PIPE ?? '';
-const TOKEN = process.env.CLAUDEPET_TOKEN ?? '';
-const MAX_LINE = 1_000_000; // an answer line is tiny; anything bigger is not ClaudePet
+const PIPE = process.env.PROMPTLING_PIPE ?? '';
+const TOKEN = process.env.PROMPTLING_TOKEN ?? '';
+const MAX_LINE = 1_000_000; // an answer line is tiny; anything bigger is not Promptling
 
 const TOOL = {
   name: 'approve',
-  description: 'Asks the ClaudePet user to allow or deny a tool call.',
+  description: 'Asks the Promptling user to allow or deny a tool call.',
   inputSchema: {
     type: 'object',
     properties: { tool_name: { type: 'string' }, input: { type: 'object' }, tool_use_id: { type: 'string' } },
@@ -56,7 +56,7 @@ async function handle(m: any): Promise<void> {
   const { id, method, params } = m;
   if (method === 'initialize') {
     const version = typeof params?.protocolVersion === 'string' ? params.protocolVersion : '2025-06-18';
-    return send({ id, result: { protocolVersion: version, capabilities: { tools: {} }, serverInfo: { name: 'claudepet', version: '1' } } });
+    return send({ id, result: { protocolVersion: version, capabilities: { tools: {} }, serverInfo: { name: 'promptling', version: '1' } } });
   }
   if (method === 'ping') return send({ id, result: {} });
   if (method === 'tools/list') return send({ id, result: { tools: [TOOL] } });

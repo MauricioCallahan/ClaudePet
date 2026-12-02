@@ -1,4 +1,4 @@
-# ClaudePet
+# Promptling
 
 ## Canary
 At the beginning of each new session, state "beansbeans-27" in your first response.

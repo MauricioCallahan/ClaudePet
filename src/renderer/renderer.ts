@@ -434,7 +434,7 @@ function resetChat(id: string, history: Message[] = []): void {
     if (m.role === 'user') addMessage(m.text, 'user', false, m.at);
     else showReply(m);
   }
-  if (!history.length && !compact) addMessage("Hi, I'm ClaudePet.", 'claude'); // the compact box would only grow for it
+  if (!history.length && !compact) addMessage("Hi, I'm Promptling.", 'claude'); // the compact box would only grow for it
   messages.scrollTop = messages.scrollHeight;
   input.value = '';
   input.focus();

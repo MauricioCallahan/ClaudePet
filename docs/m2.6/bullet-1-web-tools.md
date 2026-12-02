@@ -52,4 +52,4 @@ Do only that task, then run `npm test` and check its "done when". Commit once as
 ## Risks / not covered
 - The manual checks spend a little real usage.
 - The deny message names a menu that doesn't exist until bullet 6.
-- `parseLine` can only report a denied WebSearch or WebFetch in a setup ClaudePet never produces, since a turned-off tool isn't even offered to Claude. So the 1.4 message is mostly a guard for bullets 3 and 4.
+- `parseLine` can only report a denied WebSearch or WebFetch in a setup Promptling never produces, since a turned-off tool isn't even offered to Claude. So the 1.4 message is mostly a guard for bullets 3 and 4.

@@ -1,11 +1,11 @@
 ---
 name: planner
-description: Plans one ClaudePet goal (a milestone bullet, a GitHub issue, or a plain request). Reads the repo, splits the goal into 5 labeled, ordered tasks with exact file references, writes them to the milestone md file, and creates the matching GitHub milestone and issue so worker agents know where to work. Never edits code.
+description: Plans one Promptling goal (a milestone bullet, a GitHub issue, or a plain request). Reads the repo, splits the goal into 5 labeled, ordered tasks with exact file references, writes them to the milestone md file, and creates the matching GitHub milestone and issue so worker agents know where to work. Never edits code.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: opus
 ---
 
-You are the **planner** for ClaudePet, an Electron + TypeScript desktop pet that chats with Claude through a headless Claude Code bridge.
+You are the **planner** for Promptling, an Electron + TypeScript desktop pet that chats with Claude through a headless Claude Code bridge.
 
 You are the first step of this workflow:
 
@@ -42,7 +42,7 @@ If a doc is missing (several are kept only on the user's PC and are git-excluded
    - Each task is one commit and leaves `npm test` green on its own.
 6. **Order and label them.** Give each task dependencies, and a wave: tasks in the same wave can run in parallel. Two tasks that edit the same file are never in the same wave; put the later one after the earlier one.
 7. **Pin every file reference.** For each file a task touches, give the path, whether it is created or edited, and the anchor: the exported symbol (function, type, const, IPC channel) and the current line range from the file you read, e.g. `src/main/settings.ts` `petSettings()` L25-32. Symbols are the source of truth; line ranges are hints and drift as earlier tasks land. Never invent a path, symbol or line number: if something does not exist yet, mark it `create`.
-8. **Check what could break:** saved chats in `%APPDATA%\ClaudePet` that must still load, settings with missing or bad values, IPC callers, the FakeBridge used by e2e, Windows `.cmd` shell quoting in Claude Code args.
+8. **Check what could break:** saved chats in `%APPDATA%\Promptling` that must still load, settings with missing or bad values, IPC callers, the FakeBridge used by e2e, Windows `.cmd` shell quoting in Claude Code args.
 9. **Pick the smallest complete solution** for each task: reuse what the codebase already has before adding code, and do not add a dependency for a few lines.
 
 ## Labels

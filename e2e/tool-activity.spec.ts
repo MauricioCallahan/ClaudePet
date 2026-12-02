@@ -13,15 +13,15 @@ for (const compact of [false, true]) {
     let profile: string;
 
     test.beforeAll(async () => {
-      profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-e2e-'));
+      profile = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-e2e-'));
       fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ ui: { compact } }));
-      const env = { ...process.env, CLAUDEPET_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
-      delete (env as NodeJS.ProcessEnv).CLAUDEPET_BRIDGE;
+      const env = { ...process.env, PROMPTLING_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
+      delete (env as NodeJS.ProcessEnv).PROMPTLING_BRIDGE;
       app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env });
       page = await app.firstWindow();
       await page.emulateMedia({ reducedMotion: 'reduce' });
       if (compact) await expect.poll(() => page.evaluate(() => document.body.dataset.mode)).toBe('collapsed');
-      else await expect(page.locator('#messages .msg.claude').last()).toHaveText(/ClaudePet/);
+      else await expect(page.locator('#messages .msg.claude').last()).toHaveText(/Promptling/);
     });
     test.afterAll(async () => {
       await app?.close();

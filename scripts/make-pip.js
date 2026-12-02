@@ -1,5 +1,5 @@
 // Draws the built-in pet Pip into assets/pets/pip/spritesheet.png. Run once with `node scripts/make-pip.js`; the output is committed.
-// Pip is original art made only by this script: a round blob that bobs, so no third-party pet art ships with ClaudePet.
+// Pip is original art made only by this script: a round blob that bobs, so no third-party pet art ships with Promptling.
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');

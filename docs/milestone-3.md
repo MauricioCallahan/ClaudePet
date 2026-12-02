@@ -1,6 +1,6 @@
 # Milestone 3: ship it
 
-Goal: install ClaudePet like any Windows app and have it start with Windows.
+Goal: install Promptling like any Windows app and have it start with Windows.
 
 Task IDs follow `M3-<bullet>.<task>`. One commit per task. Run /ponytail-review once after each bullet (see CLAUDE.md).
 

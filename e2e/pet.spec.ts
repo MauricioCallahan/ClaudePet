@@ -11,11 +11,11 @@ let page: Page;
 let profile: string;
 
 async function launch(settings?: object): Promise<void> {
-  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-e2e-'));
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-e2e-'));
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ ...settings, ui: { compact: false } })); // these specs test the full box
-  app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env: { ...process.env, CLAUDEPET_BRIDGE: 'fake' } });
+  app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env: { ...process.env, PROMPTLING_BRIDGE: 'fake' } });
   page = await app.firstWindow();
-  await expect(page.locator('#messages .msg.claude').last()).toHaveText(/ClaudePet/);
+  await expect(page.locator('#messages .msg.claude').last()).toHaveText(/Promptling/);
 }
 async function quit(): Promise<void> {
   await app.close(); // hangs, and fails the test, if a pet window kept the app alive

@@ -29,11 +29,11 @@ const errors = () => (fs.existsSync(path.join(profile, 'bridge.log')) ? fs.readF
 
 async function launch(): Promise<void> {
   const env: NodeJS.ProcessEnv = { ...process.env };
-  delete env.CLAUDEPET_BRIDGE;
-  delete env.CLAUDEPET_CLAUDE;
+  delete env.PROMPTLING_BRIDGE;
+  delete env.PROMPTLING_CLAUDE;
   app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env });
   page = await app.firstWindow();
-  await expect(lastReply()).toHaveText(/ClaudePet/);
+  await expect(lastReply()).toHaveText(/Promptling/);
 }
 async function send(text: string): Promise<void> {
   await page.fill('#input', text);
@@ -45,7 +45,7 @@ async function send(text: string): Promise<void> {
 let model: string; // from the Playwright project: one run per model in REAL_MODELS
 test.beforeAll(async ({}, info) => {
   model = info.project.metadata.model;
-  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-real-'));
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-real-'));
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ model, ui: { compact: false } }));
   await launch();
 });

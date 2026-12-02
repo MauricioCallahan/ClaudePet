@@ -31,7 +31,7 @@ function addPet(root: string, folder: string, id = folder, fixture = 'valid'): v
 }
 
 function withFolders(run: (dirs: Record<PetSource, string>) => void): void {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-pets-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-pets-'));
   const dirs = { 'built-in': path.join(root, 'built-in'), user: path.join(root, 'user'), codex: path.join(root, 'codex') };
   try {
     run(dirs);
@@ -43,7 +43,7 @@ const list = (dirs: Record<PetSource, string>) =>
   listPets((['built-in', 'user', 'codex'] as const).map((source) => ({ dir: dirs[source], source })));
 const ids = (r: ReturnType<typeof listPets>) => r.pets.map((p) => `${p.source}:${p.manifest.id}`);
 
-test('listPets lists built-in, then ClaudePet, then Codex pets', () => {
+test('listPets lists built-in, then Promptling, then Codex pets', () => {
   withFolders((dirs) => {
     addPet(dirs['built-in'], 'pip');
     addPet(dirs.user, 'mine');
@@ -88,20 +88,20 @@ test('listPets reads a Codex pet whose folder is not named after its id', () => 
   withFolders((dirs) => {
     addPet(dirs.codex, 'Bastion Tank', 'Bastion_Tank');
     addPet(dirs.user, 'twin');
-    addPet(dirs.codex, 'twin-copy', 'twin'); // still loses to the ClaudePet copy, by id
+    addPet(dirs.codex, 'twin-copy', 'twin'); // still loses to the Promptling copy, by id
     const r = list(dirs);
     assert.deepEqual(ids(r), ['user:twin', 'codex:Bastion_Tank']);
-    assert.match(r.skipped[0].reason, /ClaudePet copy of "twin" is used/);
+    assert.match(r.skipped[0].reason, /Promptling copy of "twin" is used/);
   });
 });
 
-test('listPets: the ClaudePet copy of a pet beats the Codex copy', () => {
+test('listPets: the Promptling copy of a pet beats the Codex copy', () => {
   withFolders((dirs) => {
     addPet(dirs.user, 'twin');
     addPet(dirs.codex, 'twin');
     const r = list(dirs);
     assert.deepEqual(ids(r), ['user:twin']);
-    assert.match(r.skipped[0].reason, /ClaudePet copy of "twin" is used/);
+    assert.match(r.skipped[0].reason, /Promptling copy of "twin" is used/);
   });
 });
 

@@ -12,7 +12,7 @@ import { listPets, pickPet } from './pets';
 const fixtures = path.join(__dirname, '../../e2e/fixtures/pets');
 const fixture = (pet: string, file: string) => fs.readFileSync(path.join(fixtures, pet, file));
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-zip-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-zip-'));
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 let n = 0;

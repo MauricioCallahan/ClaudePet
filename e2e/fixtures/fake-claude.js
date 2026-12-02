@@ -52,7 +52,7 @@ process.stdin.on('end', () => {
     const tools = (names.length ? names : ['WebFetch']).map((name, i) => ({ id: `toolu_ap${i}`, name, input: name === 'WebFetch' ? { url: 'https://example.com', prompt: 'x' } : { command: 'dir' } }));
     for (const t of tools) out({ type: 'stream_event', event: { type: 'content_block_start', index: 0, content_block: { type: 'tool_use', id: t.id, name: t.name, input: {} } }, session_id });
     out({ type: 'assistant', message: { role: 'assistant', content: tools.map((t) => ({ type: 'tool_use', ...t })) }, session_id });
-    const config = args.includes('--mcp-config') ? JSON.parse(fs.readFileSync(args[args.indexOf('--mcp-config') + 1], 'utf8')).mcpServers.claudepet : undefined;
+    const config = args.includes('--mcp-config') ? JSON.parse(fs.readFileSync(args[args.indexOf('--mcp-config') + 1], 'utf8')).mcpServers.promptling : undefined;
     const finish = (answers) => {
       const denials = [];
       tools.forEach((t, i) => {

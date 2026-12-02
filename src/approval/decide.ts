@@ -1,9 +1,9 @@
-// ClaudePet's answer to one approval request, and the shape Claude Code expects back from the approve tool.
+// Promptling's answer to one approval request, and the shape Claude Code expects back from the approve tool.
 // Electron-free and Node-only, so both the approval server and main can load it.
 
 export type Verdict = { allow: true } | { allow: false; message: string };
 
-export const NO_ANSWER = 'ClaudePet did not answer, so the tool was not run.';
+export const NO_ANSWER = 'Promptling did not answer, so the tool was not run.';
 
 // Anything that is not a clear allow is a deny: the verdict comes over a pipe and must never fail open.
 export function toVerdict(v: unknown): Verdict {

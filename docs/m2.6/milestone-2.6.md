@@ -17,7 +17,7 @@ How it fits the bridge today (from `src/main/claudeBridge.ts`):
 
 ### Checked on 2026-11-24 (Claude Code 2.1.331)
 
-Tested by running `claude -p` with ClaudePet's flags (stream-json, `--setting-sources ""`, `--strict-mcp-config`) on Linux with an API login. Shapes and flags are the same on Windows, but the claude.ai connector part needs your Pro login on your PC.
+Tested by running `claude -p` with Promptling's flags (stream-json, `--setting-sources ""`, `--strict-mcp-config`) on Linux with an API login. Shapes and flags are the same on Windows, but the claude.ai connector part needs your Pro login on your PC.
 
 | Piece | Status | What was seen |
 |---|---|---|
@@ -25,11 +25,11 @@ Tested by running `claude -p` with ClaudePet's flags (stream-json, `--setting-so
 | Tool events | **Works** | `stream_event` → `content_block_start` with `content_block: { type: "tool_use", id, name, input: {} }` (input is empty at the start), then an `assistant` message with the full `tool_use` block, then a `user` message with `{ type: "tool_result", tool_use_id, is_error, content }`. Claude can start two tools at once. |
 | Approvals | **Works** | `--permission-prompt-tool mcp__<server>__<tool>` with a stdio MCP server from `--mcp-config` (needs Claude Code 2.1.199 or later). The tool gets `{ tool_name, input, tool_use_id }` and answers with one text content block holding `{"behavior":"allow","updatedInput":<input>}` or `{"behavior":"deny","message":"…"}`. A deny reaches Claude as an error `tool_result` with that message, and the `result` line lists it in `permission_denials`. The approval server's own tool is not shown to Claude. Two tools started together give two approval calls at once. |
 | mcp.json servers | **Works** | `--mcp-config <file>` with `--strict-mcp-config`: the `init` line lists `mcp_servers: [{ name, status: "connected", source }]`. Per the docs, `-p` waits up to 30 s (`MCP_TIMEOUT`) for servers, bad entries show in `mcp_server_errors`, and `${VAR}` / `${VAR:-default}` expand in `command`, `args`, `env`, `url` and `headers`. |
-| claude.ai connectors | **Not confirmed, unreliable** | See bullet 5. They load in `-p` with a subscription login, but `--strict-mcp-config` (which ClaudePet needs) turns them off, and several open bug reports say they go missing in `-p`. |
+| claude.ai connectors | **Not confirmed, unreliable** | See bullet 5. They load in `-p` with a subscription login, but `--strict-mcp-config` (which Promptling needs) turns them off, and several open bug reports say they go missing in `-p`. |
 
 Sources: [headless docs](https://code.claude.com/docs/en/headless), [MCP docs](https://code.claude.com/docs/en/mcp), [CLI reference](https://code.claude.com/docs/en/CLI-reference), `claude --help` for 2.1.331.
 
-Files in `%APPDATA%\ClaudePet` after this milestone:
+Files in `%APPDATA%\Promptling` after this milestone:
 
 ```
 settings.json        tools and connectors on/off, approval rules (bullets 1, 3, 4)
@@ -74,15 +74,15 @@ Show what Claude is doing while it uses tools, before adding tools that can chan
 
 Today the hidden process denies anything that would ask. This bullet gives Claude Code a way to ask you. Branch: `m2.6-3-approvals`.
 
-Approach (checked on 2026-11-24, see the table at the top): Claude Code's `--permission-prompt-tool mcp__claudepet__approve` calls an MCP tool with `{ tool_name, input, tool_use_id }` and expects one text content block holding `{"behavior":"allow","updatedInput":…}` or `{"behavior":"deny","message":"…"}`. ClaudePet ships a tiny stdio MCP server (`src/approval/server.ts`, started by Claude Code as `ClaudePet.exe` with `ELECTRON_RUN_AS_NODE=1`, so no separate Node is needed) that forwards each request to the main process over a named pipe and waits for your answer. The other option, the Agent SDK's control protocol (`--input-format stream-json` with `--permission-prompt-tool stdio`), works but is undocumented (open request [#111046](https://github.com/anthropics/claude-code/issues/111046)), so don't use it.
+Approach (checked on 2026-11-24, see the table at the top): Claude Code's `--permission-prompt-tool mcp__promptling__approve` calls an MCP tool with `{ tool_name, input, tool_use_id }` and expects one text content block holding `{"behavior":"allow","updatedInput":…}` or `{"behavior":"deny","message":"…"}`. Promptling ships a tiny stdio MCP server (`src/approval/server.ts`, started by Claude Code as `Promptling.exe` with `ELECTRON_RUN_AS_NODE=1`, so no separate Node is needed) that forwards each request to the main process over a named pipe and waits for your answer. The other option, the Agent SDK's control protocol (`--input-format stream-json` with `--permission-prompt-tool stdio`), works but is undocumented (open request [#111046](https://github.com/anthropics/claude-code/issues/111046)), so don't use it.
 
 Two changes to today's bridge come with this:
 - Drop `--permission-prompts none` whenever the approval tool is passed. The default, `host`, is what sends prompts to the tool.
 - `parseLine` turns any `permission_denials` entry into an error today. A tool you denied must not fail the reply: Claude gets the deny message and carries on, so only a denial that no rule or card answered (a tool that is turned off) keeps the error from M2.6-1.4.
 
-- [x] **M2.6-3.1 Approval server.** The stdio MCP server with one tool (`approve`), and a pipe listener in main (`\\.\pipe\claudepet-<random>`, the name and a one-time token passed to the server through its env in the run config). A pure `decide()` module turns your answer into Claude Code's reply shape. Requests from anything without the token are refused.
+- [x] **M2.6-3.1 Approval server.** The stdio MCP server with one tool (`approve`), and a pipe listener in main (`\\.\pipe\promptling-<random>`, the name and a one-time token passed to the server through its env in the run config). A pure `decide()` module turns your answer into Claude Code's reply shape. Requests from anything without the token are refused.
   _Done when:_ a unit test drives the server over stdio and gets allow and deny replies, and a wrong token gets deny.
-- [x] **M2.6-3.2 Run config.** On every send, write `mcp-run.json` (next to `system-prompt.md`, passed relative to `cwd` with `--mcp-config`) holding the approval server, and pass `--permission-prompt-tool mcp__claudepet__approve` in place of `--permission-prompts none` when anything can ask. `--strict-mcp-config` stays, so no other MCP config is picked up.
+- [x] **M2.6-3.2 Run config.** On every send, write `mcp-run.json` (next to `system-prompt.md`, passed relative to `cwd` with `--mcp-config`) holding the approval server, and pass `--permission-prompt-tool mcp__promptling__approve` in place of `--permission-prompts none` when anything can ask. `--strict-mcp-config` stays, so no other MCP config is picked up.
   _Done when:_ `buildArgs` tests cover with and without approvals, and `/args` shows both flags.
 - [x] **M2.6-3.3 Approval card.** A card in the chat (above the input, also in the compact box, which grows to fit it): "Claude wants to <label>" using `toolLabel`, a "Details" toggle showing the input as plain text, and **Allow once**, **Allow for this chat** and **Deny** buttons. Enter = Allow once, Esc = Deny. If the box is hidden, the tray balloon says Claude is waiting and the hotkey opens straight to the card.
   Claude can ask for two tools at once, so cards queue and show one at a time ("1 of 2").
@@ -96,7 +96,7 @@ Two changes to today's bridge come with this:
 
 Branch: `m2.6-4-mcp-servers`.
 
-- [x] **M2.6-4.1 mcp.json format.** `%APPDATA%\ClaudePet\mcp.json` uses Claude Code's `.mcp.json` shape (`{ "mcpServers": { "<name>": { "command", "args", "env" } | { "type": "http" | "sse", "url", "headers" } } }`) so examples from MCP server READMEs paste in. `parseMcpConfig(text)` returns the servers or a clear error; names must be safe (`[a-z0-9_-]`, not `claudepet`); unknown fields are kept and passed through. Document it in the README with one stdio and one http example.
+- [x] **M2.6-4.1 mcp.json format.** `%APPDATA%\Promptling\mcp.json` uses Claude Code's `.mcp.json` shape (`{ "mcpServers": { "<name>": { "command", "args", "env" } | { "type": "http" | "sse", "url", "headers" } } }`) so examples from MCP server READMEs paste in. `parseMcpConfig(text)` returns the servers or a clear error; names must be safe (`[a-z0-9_-]`, not `promptling`); unknown fields are kept and passed through. Document it in the README with one stdio and one http example.
   _Done when:_ tests cover a valid file, bad JSON, a bad name, the reserved name and an empty file.
 - [x] **M2.6-4.2 Turn servers on and off.** Settings get `connectors: { "<name>": { "enabled": boolean } }` (default on for servers in `mcp.json`). Enabled servers are copied into `mcp-run.json` with the approval server. Their tools are allowed through `--allowedTools mcp__<name>` only when the approval rules say `allow`; otherwise they go through the approval card.
   _Done when:_ disabling a server leaves it out of `mcp-run.json`, so Claude never sees its tools (no denial message: it can't call them).
@@ -104,7 +104,7 @@ Branch: `m2.6-4-mcp-servers`.
   _Done when:_ a server with a wrong command shows as failed with a reason in the log, an invalid entry shows its `mcp_server_errors` message, and the log holds no env values.
 - [x] **M2.6-4.4 Startup cost.** Measure time to first text with zero, one and three stdio servers (servers start on every message today). Write the numbers in this doc. If one server adds more than about 2 s, note it as a risk for "keep one Claude Code process per conversation" (Roadmap risks) rather than fixing it here.
   _Done when:_ the numbers are written down here.
-  **Measured 2026-11-24** (Claude Code 2.1.331, haiku, ClaudePet's chat flags, approval server always in the config; time from spawn to the first text delta; 3 runs per cell, two rounds, medians): 0 extra servers 4.36 s and 4.48 s; 1 server 4.30 s and 4.06 s; 3 servers 3.79 s and 4.32 s. Every server connected. The differences are inside the run-to-run noise (about 0.5 s), so a stdio server that starts instantly (the echo fixture, plain Node) adds no measurable time. Not measured: servers that start slowly (`npx` downloads, Python with heavy imports). `-p` waits up to 30 s for servers, so one slow server delays every message by its start time. Risk noted for "keep one Claude Code process per conversation"; nothing to fix here.
+  **Measured 2026-11-24** (Claude Code 2.1.331, haiku, Promptling's chat flags, approval server always in the config; time from spawn to the first text delta; 3 runs per cell, two rounds, medians): 0 extra servers 4.36 s and 4.48 s; 1 server 4.30 s and 4.06 s; 3 servers 3.79 s and 4.32 s. Every server connected. The differences are inside the run-to-run noise (about 0.5 s), so a stdio server that starts instantly (the echo fixture, plain Node) adds no measurable time. Not measured: servers that start slowly (`npx` downloads, Python with heavy imports). `-p` waits up to 30 s for servers, so one slow server delays every message by its start time. Risk noted for "keep one Claude Code process per conversation"; nothing to fix here.
 - [x] **M2.6-4.5 Smoke test.** A tiny test MCP server fixture (`e2e/fixtures/echo-mcp.js`, one `echo` tool) in a test `mcp.json`. `e2e/mcp-servers.spec.ts` checks the run config holds it, status reads connected from the fake init line, and turning it off removes it. By hand with real Claude: one real server (see the scope question below).
   _Done when:_ the spec passes and a real server's tool runs from the pet after approval.
 
@@ -114,17 +114,17 @@ The connectors you already set up on claude.ai (Gmail, Google Drive, Calendar an
 
 What is known (2026-11-24, from the docs and open Claude Code issues; not yet tried with your login):
 - **They do load in `-p`.** The MCP docs say connectors from claude.ai are available automatically when Claude Code is signed in with a claude.ai account (not with an API key or a `claude setup-token` token). Issue reports show them in the `init` line's `mcp_servers` as `connected` in `claude -p` runs on Windows ([#102804](https://github.com/anthropics/claude-code/issues/102804)). Their tools are named `mcp__claude_ai_<Name>__<tool>`.
-- **ClaudePet's flags turn them off.** `--strict-mcp-config` removes them ([#106413](https://github.com/anthropics/claude-code/issues/106413), [#103798](https://github.com/anthropics/claude-code/issues/103798)), and one report says `--setting-sources ""` also leaves them out ([#102804](https://github.com/anthropics/claude-code/issues/102804)). There is no flag to load only claude.ai connectors. Getting them means dropping `--strict-mcp-config`, which also lets in MCP servers from your own Claude Code setup.
+- **Promptling's flags turn them off.** `--strict-mcp-config` removes them ([#106413](https://github.com/anthropics/claude-code/issues/106413), [#103798](https://github.com/anthropics/claude-code/issues/103798)), and one report says `--setting-sources ""` also leaves them out ([#102804](https://github.com/anthropics/claude-code/issues/102804)). There is no flag to load only claude.ai connectors. Getting them means dropping `--strict-mcp-config`, which also lets in MCP servers from your own Claude Code setup.
 - **They are flaky headless.** Open bugs: tools missing in every `-p` run for some accounts since 2026-11-01 ([#106630](https://github.com/anthropics/claude-code/issues/106630)), sometimes zero tools ([#96106](https://github.com/anthropics/claude-code/issues/96106)), connectors wrongly reported as needing sign-in ([#89604](https://github.com/anthropics/claude-code/issues/89604)), and a race where the first turn starts before the list arrives ([#102804](https://github.com/anthropics/claude-code/issues/102804); `MCP_CONNECTION_NONBLOCKING=0` helps).
 - **They are expensive.** Every connector's tool definitions are sent with every message. One account measured about 429,000 input tokens for a one-line `claude -p` question, and 2,854 with `--strict-mcp-config` ([#106413](https://github.com/anthropics/claude-code/issues/106413)). On Pro that eats usage fast. A bare name in `--disallowedTools` removes tools from the context, so turned-off connectors must be listed there.
 
-- [ ] **M2.6-5.1 Spike.** On your PC with your Pro login, run the same command twice, once as ClaudePet runs it today and once without `--strict-mcp-config` and `--setting-sources ""`:
+- [ ] **M2.6-5.1 Spike.** On your PC with your Pro login, run the same command twice, once as Promptling runs it today and once without `--strict-mcp-config` and `--setting-sources ""`:
   ```
   echo Reply with ok. | claude -p --output-format stream-json --verbose --tools "" --model haiku
   ```
   Write down here: whether the `init` line lists your claude.ai connectors and their status, the input tokens in the `result` line's `usage`, whether a connector tool really answers (ask it to search your mail, with the tool in `--allowedTools`), and what else loads without `--strict-mcp-config` (your own user-scope servers and plugins). Then try `--disallowedTools mcp__claude_ai_<Name>` for one connector and check it is gone from the tool list and the token count drops. Run it on three different days, because of the bugs above.
   _Done when:_ this doc says yes (with flags and token numbers) or no (and the bullet moves to v0.4, with "add Gmail or Drive as your own MCP server in `mcp.json`" as the way to get them meanwhile).
-- [ ] **M2.6-5.2 List them.** If yes: read the claude.ai connector names and status from the `init` line and show them next to the `mcp.json` servers, marked "from claude.ai". ClaudePet never stores their tokens; they stay with Claude Code.
+- [ ] **M2.6-5.2 List them.** If yes: read the claude.ai connector names and status from the `init` line and show them next to the `mcp.json` servers, marked "from claude.ai". Promptling never stores their tokens; they stay with Claude Code.
   _Done when:_ a connector set up on claude.ai shows in the list with its status.
 - [ ] **M2.6-5.3 On and off.** The same `connectors.<name>.enabled` setting covers them (default off, since they reach personal mail and files). Off ones are left out through whatever mechanism the spike found.
   _Done when:_ turning one on makes its tools usable, and off makes them get the "turned off" message.
@@ -155,8 +155,8 @@ One place to see and switch everything, without editing JSON by hand. Branch: `m
 - **Usage.** Every enabled connector's tool definitions go out with every message. Keep `--strict-mcp-config` on unless bullet 5's spike says otherwise, and show the count of enabled connectors (M2.6-6.3) so it's visible.
 - **Slow replies.** MCP servers start with every message (one process per message today). Bullet 4.4 measures it; the fix is the existing "one Claude Code process per conversation" roadmap item.
 - **Prompt injection.** Web pages and emails can tell Claude to do things. Approvals default to ask, claude.ai connectors default off, and only read-only web tools ever run without a card by default.
-- **Secrets.** `mcp.json` can hold tokens. It stays in `%APPDATA%\ClaudePet`, is never logged, never sent to the renderer, and never copied into chats.
-- **Packaged app.** Claude Code starts the approval server as `ClaudePet.exe dist/approval/server.js` with `ELECTRON_RUN_AS_NODE=1`. Only tested unpackaged; check it still loads from inside an asar archive once there is an installer.
+- **Secrets.** `mcp.json` can hold tokens. It stays in `%APPDATA%\Promptling`, is never logged, never sent to the renderer, and never copied into chats.
+- **Packaged app.** Claude Code starts the approval server as `Promptling.exe dist/approval/server.js` with `ELECTRON_RUN_AS_NODE=1`. Only tested unpackaged; check it still loads from inside an asar archive once there is an installer.
 - **Command line through a shell.** Every new file is passed relative to `cwd`, and only names from fixed lists or checked patterns become arguments.
 
 ## Order

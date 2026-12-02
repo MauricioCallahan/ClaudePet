@@ -9,9 +9,9 @@ import { ruleFor, type ApprovalHost } from './approvals';
 import { parseMcpStatus, type McpServer, type McpStatus } from './mcpConfig';
 import type { Rules, ToolSettings } from './settings';
 
-// Finds the claude executable: the CLAUDEPET_CLAUDE override, then PATH, then the usual install locations.
+// Finds the claude executable: the PROMPTLING_CLAUDE override, then PATH, then the usual install locations.
 export function findClaude(env: NodeJS.ProcessEnv, exists: (file: string) => boolean, home: string): string | undefined {
-  if (env.CLAUDEPET_CLAUDE) return exists(env.CLAUDEPET_CLAUDE) ? env.CLAUDEPET_CLAUDE : undefined;
+  if (env.PROMPTLING_CLAUDE) return exists(env.PROMPTLING_CLAUDE) ? env.PROMPTLING_CLAUDE : undefined;
   const dirs = (env.PATH ?? env.Path ?? '').split(path.delimiter).filter(Boolean);
   const candidates = dirs.flatMap((d) => ['claude.exe', 'claude.cmd', 'claude'].map((n) => path.join(d, n)));
   candidates.push(path.join(home, '.local', 'bin', 'claude.exe'));
@@ -140,7 +140,7 @@ export interface ClaudeBridgeOptions {
 
 // Replaces Claude Code's coding prompt in chat mode. Claude Code keeps a chat's first prompt, so edits apply to new chats.
 export const PET_PROMPT = [
-  "You are ClaudePet, a friendly companion in a small chat box on the user's Windows desktop.",
+  "You are Promptling, a friendly companion in a small chat box on the user's Windows desktop.",
   'Keep replies short and easy to read in a narrow window: a few sentences or a short list, longer only when asked.',
   'Markdown works (lists, code blocks, links); avoid wide tables and large headings.',
   // True whatever is turned on, since a resumed chat keeps the prompt it started with.
@@ -176,7 +176,7 @@ export function allowedServers(names: string[], rules: Rules = {}): string[] {
 }
 
 // The approval server's tool, as named in mcp-run.json; Claude Code calls it before any tool that would ask.
-export const APPROVE_TOOL = 'mcp__claudepet__approve';
+export const APPROVE_TOOL = 'mcp__promptling__approve';
 
 // promptFile and approvals (mcp-run.json) are relative to cwd: an absolute path could hold spaces (a username), which
 // break the shell command line.
@@ -208,14 +208,14 @@ export function buildArgs({
   return args;
 }
 
-// Above ClaudePet's own 5-minute deny, so an open card always gets its answer from ClaudePet.
+// Above Promptling's own 5-minute deny, so an open card always gets its answer from Promptling.
 export const MCP_TOOL_TIMEOUT_MS = 6 * 60_000;
 
 // mcp-run.json, written on every send that can ask or has servers: the approval server and the enabled mcp.json servers,
 // so --strict-mcp-config loads nothing else. It holds this reply's one-time token, which stops working when the reply ends.
 // The approval server comes last, so an mcp.json entry can never replace it.
 export function writeRunConfig(file: string, server: { command: string; args: string[] }, env: Record<string, string>, servers: Record<string, McpServer> = {}): void {
-  const config = { mcpServers: { ...servers, claudepet: { type: 'stdio', command: server.command, args: server.args, env: { ELECTRON_RUN_AS_NODE: '1', ...env } } } };
+  const config = { mcpServers: { ...servers, promptling: { type: 'stdio', command: server.command, args: server.args, env: { ELECTRON_RUN_AS_NODE: '1', ...env } } } };
   fs.writeFileSync(file, JSON.stringify(config, null, 2));
 }
 
@@ -265,7 +265,7 @@ export class ClaudeBridge implements Bridge {
     try {
       if (session) writeRunConfig(runConfigFile!, approvals!.server, session.env, servers);
       const args = buildArgs({ mode, sessionId: before, model: this.opts.model(), tools, rules, servers: session ? names : [], promptFile: path.relative(cwd, promptFile), approvals: session && path.relative(cwd, runConfigFile!) });
-      // Claude Code's own MCP tool timeout must not fire before ClaudePet answers an open card.
+      // Claude Code's own MCP tool timeout must not fire before Promptling answers an open card.
       const env = session ? { ...process.env, MCP_TOOL_TIMEOUT: String(MCP_TOOL_TIMEOUT_MS) } : process.env;
       child = spawn(file, shellArgs(args, shell), { cwd, shell, windowsHide: true, env });
     } catch (err) {

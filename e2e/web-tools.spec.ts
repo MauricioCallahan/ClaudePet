@@ -21,13 +21,13 @@ async function started(): Promise<string[]> {
 }
 
 test.beforeAll(async () => {
-  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-e2e-'));
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-e2e-'));
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ ui: { compact: false } })); // full box
-  const env = { ...process.env, CLAUDEPET_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
-  delete (env as NodeJS.ProcessEnv).CLAUDEPET_BRIDGE;
+  const env = { ...process.env, PROMPTLING_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
+  delete (env as NodeJS.ProcessEnv).PROMPTLING_BRIDGE;
   app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env });
   page = await app.firstWindow();
-  await expect(lastReply()).toHaveText(/ClaudePet/);
+  await expect(lastReply()).toHaveText(/Promptling/);
 });
 test.afterAll(async () => {
   await app?.close();
@@ -64,10 +64,10 @@ test('an ask rule keeps the tool offered but not allowed, and passes the approva
   const args = await started();
   expect(flag(args, '--tools')).toBe('WebSearch,WebFetch');
   expect(flag(args, '--allowedTools')).toBe('WebSearch');
-  expect(flag(args, '--permission-prompt-tool')).toBe('mcp__claudepet__approve');
+  expect(flag(args, '--permission-prompt-tool')).toBe('mcp__promptling__approve');
   expect(args).not.toContain('--permission-prompts');
   expect(flag(args, '--mcp-config')).toBe(path.join('..', 'mcp-run.json')); // relative to cwd, like the prompt file
   const run = JSON.parse(fs.readFileSync(path.join(profile, 'mcp-run.json'), 'utf8'));
-  expect(Object.keys(run.mcpServers)).toEqual(['claudepet']);
-  expect(run.mcpServers.claudepet.env.ELECTRON_RUN_AS_NODE).toBe('1');
+  expect(Object.keys(run.mcpServers)).toEqual(['promptling']);
+  expect(run.mcpServers.promptling.env.ELECTRON_RUN_AS_NODE).toBe('1');
 });

@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    runs-on: windows-latest   # ClaudePet is a Windows app
+    runs-on: windows-latest   # Promptling is a Windows app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

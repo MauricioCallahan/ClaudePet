@@ -96,13 +96,13 @@ test('rename trims the title and ignores an empty one', () => {
 test('transcriptPath names the file Claude Code writes, and only for a uuid', () => {
   const s = '0c42d79a-5eee-4841-845f-2cb52763161c';
   assert.equal(
-    transcriptPath('C:\\Users\\me\\.claude', 'C:\\Users\\me\\AppData\\Roaming\\claudepet\\workspace', s),
-    path.join('C:\\Users\\me\\.claude', 'projects', 'C--Users-me-AppData-Roaming-claudepet-workspace', `${s}.jsonl`),
+    transcriptPath('C:\\Users\\me\\.claude', 'C:\\Users\\me\\AppData\\Roaming\\promptling\\workspace', s),
+    path.join('C:\\Users\\me\\.claude', 'projects', 'C--Users-me-AppData-Roaming-promptling-workspace', `${s}.jsonl`),
   );
   for (const bad of ['', '../../x', `${s}/../x`, 'not-a-uuid']) assert.equal(transcriptPath('c', 'w', bad), undefined, bad);
 });
 test('appendTo adds to the history, starts a missing file, and never overwrites one it cannot read', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-chats-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-chats-'));
   const at = (n: number) => ({ role: 'user' as const, text: `m${n}`, at: n });
   const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
   try {

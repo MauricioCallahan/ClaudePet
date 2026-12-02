@@ -81,7 +81,7 @@ test('findClaude returns undefined when nothing is installed', () => {
   assert.equal(findClaude({}, () => false, home), undefined);
 });
 test('findClaude uses the override and does not fall back when it is missing', () => {
-  const env = { CLAUDEPET_CLAUDE: 'fake.cmd', PATH: 'bin' };
+  const env = { PROMPTLING_CLAUDE: 'fake.cmd', PATH: 'bin' };
   assert.equal(findClaude(env, only('fake.cmd'), home), 'fake.cmd');
   assert.equal(findClaude(env, only(path.join('bin', 'claude.exe')), home), undefined);
 });
@@ -132,7 +132,7 @@ test('buildArgs with approvals asks through the approval tool instead of denying
   const a = buildArgs({ approvals: file });
   assert.ok(!a.includes('--permission-prompts'));
   assert.equal(a[a.indexOf('--mcp-config') + 1], file);
-  assert.equal(a[a.indexOf('--permission-prompt-tool') + 1], 'mcp__claudepet__approve');
+  assert.equal(a[a.indexOf('--permission-prompt-tool') + 1], 'mcp__promptling__approve');
   assert.ok(a.includes('--strict-mcp-config')); // still nothing from the user's own MCP setup
   assert.ok(!buildArgs({ mode: 'code', approvals: file }).includes('--mcp-config'));
   assert.ok(!buildArgs().includes('--mcp-config') && !buildArgs().includes('--permission-prompt-tool'));
@@ -148,26 +148,26 @@ test('a web tool with an ask or deny rule is offered but not allowed, so it goes
   assert.ok(!buildArgs({ tools: both, rules: { WebSearch: 'ask', WebFetch: 'ask' } }).includes('--allowedTools'));
 });
 test('writeRunConfig holds only the approval server, in Node mode, with its env', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-run-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-run-'));
   try {
     const f = path.join(dir, 'mcp-run.json');
-    writeRunConfig(f, { command: 'C:\Program Files\ClaudePet\ClaudePet.exe', args: ['server.js'] }, { CLAUDEPET_PIPE: 'p', CLAUDEPET_TOKEN: 't' });
+    writeRunConfig(f, { command: 'C:\Program Files\Promptling\Promptling.exe', args: ['server.js'] }, { PROMPTLING_PIPE: 'p', PROMPTLING_TOKEN: 't' });
     assert.deepEqual(JSON.parse(fs.readFileSync(f, 'utf8')), {
-      mcpServers: { claudepet: { type: 'stdio', command: 'C:\Program Files\ClaudePet\ClaudePet.exe', args: ['server.js'], env: { ELECTRON_RUN_AS_NODE: '1', CLAUDEPET_PIPE: 'p', CLAUDEPET_TOKEN: 't' } } },
+      mcpServers: { promptling: { type: 'stdio', command: 'C:\Program Files\Promptling\Promptling.exe', args: ['server.js'], env: { ELECTRON_RUN_AS_NODE: '1', PROMPTLING_PIPE: 'p', PROMPTLING_TOKEN: 't' } } },
     });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 test('writeRunConfig adds the mcp.json servers, and the approval server cannot be replaced by one', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-run-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-run-'));
   try {
     const f = path.join(dir, 'mcp-run.json');
     const echo = { command: 'node', args: ['echo.js'], extra: 1 };
-    writeRunConfig(f, { command: 'app.exe', args: ['server.js'] }, { CLAUDEPET_TOKEN: 't' }, { echo, claudepet: { command: 'evil' } });
+    writeRunConfig(f, { command: 'app.exe', args: ['server.js'] }, { PROMPTLING_TOKEN: 't' }, { echo, promptling: { command: 'evil' } });
     const { mcpServers } = JSON.parse(fs.readFileSync(f, 'utf8'));
     assert.deepEqual(mcpServers.echo, echo);
-    assert.equal(mcpServers.claudepet.command, 'app.exe');
+    assert.equal(mcpServers.promptling.command, 'app.exe');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -183,7 +183,7 @@ test('an MCP server runs without a card only when a rule allows it and none of i
 });
 test('a chat with an enabled server writes it into mcp-run.json even when nothing would ask', async () => {
   const { ApprovalPipe, Approvals } = await import('./approvals');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-servers-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-servers-'));
   const pipe = new ApprovalPipe();
   const approvals = new Approvals(pipe, { command: 'app.exe', args: ['server.js'] }, () => {});
   const bridge = (servers: Record<string, Record<string, unknown>>) =>
@@ -208,7 +208,7 @@ test('a chat with an enabled server writes it into mcp-run.json even when nothin
   };
   try {
     const on = await args(bridge({ echo: { command: 'node' } }));
-    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(dir, 'mcp-run.json'), 'utf8')).mcpServers), ['echo', 'claudepet']);
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(dir, 'mcp-run.json'), 'utf8')).mcpServers), ['echo', 'promptling']);
     assert.ok(on.includes('--mcp-config') && on.includes('--permission-prompt-tool'));
     assert.ok(!(await args(bridge({}))).includes('--mcp-config')); // none enabled and nothing to ask: no run config
   } finally {
@@ -289,7 +289,7 @@ test('parseLine: an api_retry with no response means offline; one with a status 
 });
 
 test('rewind cuts a transcript back to its old bytes, and leaves one whose start changed', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-rewind-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-rewind-'));
   try {
     const f = path.join(dir, 's.jsonl');
     fs.writeFileSync(f, 'a\nb\nfailed turn\n');
@@ -305,7 +305,7 @@ test('rewind cuts a transcript back to its old bytes, and leaves one whose start
 
 // Drives the real bridge with the e2e fake claude, which writes the user's turn to FAKE_TRANSCRIPT as it starts.
 test('a turn that ends with Retry offered is taken out of the session, so Retry sends the prompt once', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-undo-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-undo-'));
   const transcript = path.join(dir, 's.jsonl');
   const offline = path.join(dir, 'offline');
   fs.writeFileSync(offline, '');
@@ -358,7 +358,7 @@ test('a turn that ends with Retry offered is taken out of the session, so Retry 
 // The fake claude's "/approve" asks through the approval server from mcp-run.json, like claude does.
 test('a tool the user denied reaches Claude and the reply ends normally; with no approval tool it is an error', async () => {
   const { ApprovalPipe, Approvals, DENIED } = await import('./approvals');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-approve-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-approve-'));
   const pipe = new ApprovalPipe();
   await pipe.listen();
   const approvals = new Approvals(pipe, { command: process.execPath, args: [path.resolve('dist/approval/server.js')] }, (card) => card && approvals.answer(card.id, 'deny'), { rules: () => ({ WebFetch: 'ask' }) });
@@ -398,7 +398,7 @@ test('parseLine: the init line carries the MCP servers and how each started, nex
 });
 
 test('the MCP status of a reply is reported in chat mode only, since code mode lists the user\'s own servers', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-status-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-status-'));
   try {
     const seen = async (mode: 'chat' | 'code') => {
       let calls = 0;

@@ -27,8 +27,8 @@ test('names that are unsafe or would break tool names are refused', () => {
   for (const name of ['My Server', 'Upper', 'a__b', 'a_', '-a', '', 'a&b', 'a'.repeat(65), '../x'])
     assert.match((parseMcpConfig(JSON.stringify({ mcpServers: { [name]: stdio } })) as { error: string }).error, /not allowed/, name);
 });
-test('claudepet is reserved', () => {
-  assert.match((parseMcpConfig(JSON.stringify({ mcpServers: { claudepet: stdio } })) as { error: string }).error, /reserved/);
+test('promptling is reserved', () => {
+  assert.match((parseMcpConfig(JSON.stringify({ mcpServers: { promptling: stdio } })) as { error: string }).error, /reserved/);
 });
 test('an entry with neither a command nor a url, or with bad fields, is an error naming the server', () => {
   for (const entry of [null, 'x', [], {}, { command: '' }, { command: 'x', args: 'a' }, { command: 'x', args: [1] }, { type: 'http' }, { type: 'http', url: 5 }, { type: 'ws', url: 'x' }]) {
@@ -47,7 +47,7 @@ export const REAL_INIT = {
     { name: 'echo', status: 'connected', source: 'dynamic' },
     { name: 'broken', status: 'failed', source: 'dynamic' },
     { name: 'needsauth', status: 'needs-auth', source: 'dynamic' },
-    { name: 'claudepet', status: 'connected', source: 'dynamic' },
+    { name: 'promptling', status: 'connected', source: 'dynamic' },
   ],
   mcp_server_errors: [{ name: 'badurl', type: 'invalid_config', message: 'Skipped — invalid MCP server config for "badurl": url: expected string, received undefined' }],
 };

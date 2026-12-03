@@ -56,7 +56,7 @@ _Not run yet._
   "goal": "M2.6-5: connectors from your claude.ai account",
   "branch": "m2.6-5-claude-ai-connectors",
   "base": "development",
-  "based_on_commit": "57b1815",
+  "based_on_commit": "f27c158",
   "note": "5.1 is a spike run by hand on the user's PC (claude.ai Pro login). 5.2 to 5.5 assume the mechanism under 'Assumed mechanism' in this bullet; if 5.1 finds otherwise, stop after 5.1 and re-plan them. If 5.1 says no, the bullet ends after 5.1 (moved to v0.4).",
   "tasks": [
     {
@@ -77,7 +77,7 @@ _Not run yet._
       "read_first": ["docs/m2.6/bullet-5-claude-ai-connectors.md", "docs/m2.6/milestone-2.6.md", "src/main/claudeBridge.ts"],
       "steps": [
         "Check the setup: `claude --version` (expect 2.1.333) and `claude auth status` (expect the claude.ai login). Write down only the version and the login type, never the email or org.",
-        "Make an empty folder (e.g. %TEMP%\\promptling-spike) and run everything from it as cwd, like Promptling's %APPDATA%\\Promptling\\workspace (main.ts `workspace`, L169).",
+        "Make an empty folder (e.g. %TEMP%\\promptling-spike) and run everything from it as cwd, like Promptling's %APPDATA%\\Promptling\\workspace (main.ts `workspace`, L181).",
         "Write a small summary script in the session scratchpad (not the repo) that reads stream-json from stdin and prints only: init `mcp_servers` (name, status, source), `mcp_server_errors` (name, type), the count of init `tools` per `mcp__<prefix>__`, `permission_denials` tool names, and the result `usage` (input_tokens, cache_creation_input_tokens, cache_read_input_tokens) and `duration_ms`. It never prints text deltas, tool inputs or tool results.",
         "Variant A: `echo Reply with ok. | claude -p --output-format stream-json --verbose --include-partial-messages --permission-prompts none --model haiku --tools \"\" --setting-sources \"\" --strict-mcp-config --disable-slash-commands | node <script>` (these are Promptling's chat flags from `buildArgs` L183-209 and `CHAT_ONLY` L157, without approvals).",
         "Variant B: the same without `--strict-mcp-config`. Variant C: without `--strict-mcp-config` and without `--setting-sources \"\"`. If B or C lists no claude.ai connector, run it again with MCP_CONNECTION_NONBLOCKING=0 set and record both.",
@@ -109,9 +109,9 @@ _Not run yet._
         { "path": "src/main/mcpConfig.ts", "action": "edit", "anchor": "parseMcpList() (create), mergeClaudeAi() (create)", "lines": "after statusLine, ~L54", "why": "pure parser for `claude mcp list` output (names and statuses only, no URLs or commands kept); pure merge: a list with no claude.ai or user entries (a strict run) keeps the known ones" },
         { "path": "src/main/mcpConfig.test.ts", "action": "edit", "anchor": "REAL_INIT", "lines": "L40-62", "why": "add a CLAUDE_AI_INIT and a `claude mcp list` sample in the shapes the spike recorded (names only, no ids or URLs), with tests after the parseMcpStatus tests" },
         { "path": "src/main/claudeBridge.ts", "action": "edit", "anchor": "readVersion()", "lines": "L34-41", "why": "add `readMcpList(exe, cwd)` next to it, same execFile pattern (`command()`, args ['mcp','list'], cwd, timeout from the spike's timing, default 30_000, resolves undefined on error)" },
-        { "path": "src/main/main.ts", "action": "edit", "anchor": "mcpState / mcpStatus()", "lines": "L218-220", "why": "keep claude.ai and user entries in their own map; mcpStatus() lists mcp.json servers first, then claude.ai ones" },
-        { "path": "src/main/main.ts", "action": "edit", "anchor": "onMcpStatus()", "lines": "L222-233", "why": "route marked entries through mergeClaudeAi; log status changes with statusLine as today" },
-        { "path": "src/main/main.ts", "action": "edit", "anchor": "app.whenReady() / readVersion call", "lines": "L509-515, imports L7 and L11", "why": "with the real bridge only, mkdir workspace and run readMcpList once; fill the claude.ai map; console.log names and statuses only" }
+        { "path": "src/main/main.ts", "action": "edit", "anchor": "mcpState / mcpStatus()", "lines": "L230-232", "why": "keep claude.ai and user entries in their own map; mcpStatus() lists mcp.json servers first, then claude.ai ones" },
+        { "path": "src/main/main.ts", "action": "edit", "anchor": "onMcpStatus()", "lines": "L234-245", "why": "route marked entries through mergeClaudeAi; log status changes with statusLine as today" },
+        { "path": "src/main/main.ts", "action": "edit", "anchor": "app.whenReady() / readVersion call", "lines": "L521-527, imports L7 and L11", "why": "with the real bridge only, mkdir workspace and run readMcpList once; fill the claude.ai map; console.log names and statuses only" }
       ],
       "read_first": ["docs/m2.6/bullet-5-claude-ai-connectors.md", "src/main/mcpConfig.ts", "src/main/mcpConfig.test.ts", "src/main/main.ts"],
       "steps": [
@@ -121,7 +121,7 @@ _Not run yet._
         "mcpConfig.ts: add parseMcpList(text): McpStatus[] for the recorded `claude mcp list` shape, mapping its status words to connected / failed / needs-auth, marking claudeAi / user, and keeping nothing but name and status. Unknown lines are skipped.",
         "mcpConfig.ts: add mergeClaudeAi(known, list): the claude.ai and user entries of list if it has any, else known.",
         "claudeBridge.ts: add readMcpList next to readVersion; only fixed arguments, never user text.",
-        "main.ts: a claudeAiState map filled by onMcpStatus through mergeClaudeAi and by readMcpList at startup (only when CLAUDEPET_BRIDGE is not 'fake' and claude is found); mcpStatus() returns mcp.json entries then claude.ai entries. Never store or log URLs, tokens or env values.",
+        "main.ts: a claudeAiState map filled by onMcpStatus through mergeClaudeAi and by readMcpList at startup (only when PROMPTLING_BRIDGE is not 'fake' and claude is found); mcpStatus() returns mcp.json entries then claude.ai entries. Never store or log URLs, tokens or env values.",
         "Tests in mcpConfig.test.ts: the recorded init marks the connector and leaves mcp.json entries unmarked; parseMcpList reads the recorded output and holds no URL; mergeClaudeAi keeps the known list on a strict run's list; statusLine for a needs-auth claude.ai connector does not mention mcp.json."
       ],
       "done_when": "a connector set up on claude.ai shows in the list with its status: unit tests on the recorded shapes pass, and `npm run dev` logs the claude.ai connectors with their status at startup",
@@ -148,7 +148,7 @@ _Not run yet._
         { "path": "src/main/claudeBridge.test.ts", "action": "edit", "anchor": "test('buildArgs with approvals asks through the approval tool instead of denying'), test('an MCP server runs without a card only when ...'), test('a chat with an enabled server writes it into mcp-run.json ...')", "lines": "L130-139, L175-218, import L6", "why": "buildArgs and send tests for claude.ai connectors" },
         { "path": "src/main/errors.ts", "action": "edit", "anchor": "deniedMessage()", "lines": "L22-27", "why": "mcp__claude_ai_<Name>__... gives '<Name> (claude.ai) is off. Turn it on in Tools and connectors.'" },
         { "path": "src/main/errors.test.ts", "action": "edit", "anchor": "test('deniedMessage names the setting for a web tool ...')", "lines": "L83-87", "why": "add the claude.ai case; Bash keeps the old message" },
-        { "path": "src/main/main.ts", "action": "edit", "anchor": "new ClaudeBridge({...}), settings import", "lines": "L236-270, L12", "why": "wire `claudeAi: () => claudeAiArgs(<claude.ai state from 5.2>, claudeAiSettings(loadSettings()))`" },
+        { "path": "src/main/main.ts", "action": "edit", "anchor": "new ClaudeBridge({...}), settings import", "lines": "L248-282, L12", "why": "wire `claudeAi: () => claudeAiArgs(<claude.ai state from 5.2>, claudeAiSettings(loadSettings()))`" },
         { "path": "README.md", "action": "edit", "anchor": "## Your MCP servers", "lines": "L102-115", "why": "short paragraph: claude.ai connectors are off; turn one on with \"connectors\": { \"claude.ai Gmail\": { \"enabled\": true } }; each one on adds its tools to every message (usage); its tools ask first; rules use mcp__claude_ai_Gmail" }
       ],
       "read_first": ["docs/m2.6/bullet-5-claude-ai-connectors.md", "src/main/claudeBridge.ts", "src/main/settings.ts", "src/main/mcpConfig.ts"],
@@ -212,10 +212,10 @@ _Not run yet._
       "steps": [
         "fake-claude.js: if args start with 'mcp','list', print one line per name in FAKE_CLAUDE_AI (comma-separated, e.g. 'claude.ai Gmail,claude.ai Google Drive') in the shape 5.1 recorded, all connected, and exit 0 without waiting for stdin.",
         "fake-claude.js: on the init line, when FAKE_CLAUDE_AI is set and --strict-mcp-config is not in args, add those connectors to mcp_servers with the recorded source/marker; with --strict-mcp-config, list none (like the real one).",
-        "Spec setup as mcp-servers.spec.ts (fake-claude.cmd via CLAUDEPET_CLAUDE, own --user-data-dir, full box) plus FAKE_CLAUDE_AI in env.",
+        "Spec setup as mcp-servers.spec.ts (fake-claude.cmd via PROMPTLING_CLAUDE, own --user-data-dir, full box) plus FAKE_CLAUDE_AI in env.",
         "Test 1: expect.poll on mcpStatus() (app.evaluate require of dist/main/main.js) until both connectors show with claudeAi: true and status connected.",
         "Test 2 (default off): /args has --strict-mcp-config and no --disallowedTools.",
-        "Test 3: write settings.json connectors { 'claude.ai Gmail': { enabled: true } }; /args has no --strict-mcp-config, keeps --setting-sources '', --disallowedTools is 'mcp__claude_ai_Google_Drive', and --permission-prompt-tool is mcp__claudepet__approve.",
+        "Test 3: write settings.json connectors { 'claude.ai Gmail': { enabled: true } }; /args has no --strict-mcp-config, keeps --setting-sources '', --disallowedTools is 'mcp__claude_ai_Google_Drive', and --permission-prompt-tool is mcp__promptling__approve.",
         "Test 4: '/approve mcp__claude_ai_Gmail__search_threads' shows #approval-title 'Claude wants to use Gmail (claude.ai): search threads'; Allow once gives 'mcp__claude_ai_Gmail__search_threads: ran'. Then with tools.approval { mcp__claude_ai_Gmail: 'allow' } the same command shows no card and runs.",
         "Test 5: turning it off again brings --strict-mcp-config back.",
         "By hand (npm run dev, real Claude, your Pro login): turn Gmail on in settings.json, ask the pet about your newest email, Allow once, get an answer."

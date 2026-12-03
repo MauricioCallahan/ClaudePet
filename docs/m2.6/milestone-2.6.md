@@ -4,7 +4,7 @@ Goal: let the pet do more than talk. Chats can use Claude Code's web tools and M
 
 Scope: connectors and tools only, in **chat mode**. Code mode (v0.3) keeps using your own Claude Code setup and is not changed here. Skills stay in v0.4.
 
-Task IDs follow `M2.6-<bullet>.<task>`. One commit per task. Run /ponytail-review once after each bullet (see CLAUDE.md). Start after Milestone 2.5 bullet 7, since bullets 1 and 3 change the same `systemPrompt()` and `buildArgs()` code.
+Task IDs follow `M2.6-<bullet>.<task>`. One commit per task. Run the reviewer agent once after each bullet (see CLAUDE.md). Start after Milestone 2.5 bullet 7, since bullets 1 and 3 change the same `systemPrompt()` and `buildArgs()` code.
 
 Before starting: run Opus in plan mode once to design the tool settings, the MCP config file and the approval channel together (bullets 1, 3 and 4 all change `buildArgs`).
 **Done when** you can turn on web search, ask the pet "what's the weather in Austin today?", see "Searching the web…" in the chat while the pet looks busy, and get an answer; add an MCP server to `mcp.json`, see it as connected in the tray, and use one of its tools after approving it in the chat box with Allow once; and Deny (or no answer) stops the tool without hanging the chat.
@@ -112,18 +112,12 @@ Branch: `m2.6-4-mcp-servers`.
 
 The connectors you already set up on claude.ai (Gmail, Google Drive, Calendar and so on) would be the easiest to use, if headless Claude Code with your Pro login exposes them. This bullet starts with a spike, and is dropped (moved to v0.4) if the spike fails. Branch: `m2.6-5-claude-ai-connectors`.
 
-What is known (2026-11-24, from the docs and open Claude Code issues; not yet tried with your login):
-- **They do load in `-p`.** The MCP docs say connectors from claude.ai are available automatically when Claude Code is signed in with a claude.ai account (not with an API key or a `claude setup-token` token). Issue reports show them in the `init` line's `mcp_servers` as `connected` in `claude -p` runs on Windows ([#102804](https://github.com/anthropics/claude-code/issues/102804)). Their tools are named `mcp__claude_ai_<Name>__<tool>`.
-- **ClaudePet's flags turn them off.** `--strict-mcp-config` removes them ([#106413](https://github.com/anthropics/claude-code/issues/106413), [#103798](https://github.com/anthropics/claude-code/issues/103798)), and one report says `--setting-sources ""` also leaves them out ([#102804](https://github.com/anthropics/claude-code/issues/102804)). There is no flag to load only claude.ai connectors. Getting them means dropping `--strict-mcp-config`, which also lets in MCP servers from your own Claude Code setup.
-- **They are flaky headless.** Open bugs: tools missing in every `-p` run for some accounts since 2026-11-01 ([#106630](https://github.com/anthropics/claude-code/issues/106630)), sometimes zero tools ([#96106](https://github.com/anthropics/claude-code/issues/96106)), connectors wrongly reported as needing sign-in ([#89604](https://github.com/anthropics/claude-code/issues/89604)), and a race where the first turn starts before the list arrives ([#102804](https://github.com/anthropics/claude-code/issues/102804); `MCP_CONNECTION_NONBLOCKING=0` helps).
-- **They are expensive.** Every connector's tool definitions are sent with every message. One account measured about 429,000 input tokens for a one-line `claude -p` question, and 2,854 with `--strict-mcp-config` ([#106413](https://github.com/anthropics/claude-code/issues/106413)). On Pro that eats usage fast. A bare name in `--disallowedTools` removes tools from the context, so turned-off connectors must be listed there.
+**Done when** the spike's result is written in the plan file, and either it says yes and a connector set up on claude.ai shows in ClaudePet's server status marked "from claude.ai", stays off until you turn it on in `settings.json`, and once on answers a Gmail (or Drive) question from the pet after the approval card "Claude wants to use Gmail (claude.ai): …"; or it says no and the bullet is moved to v0.4 with 5.2 to 5.5 not built.
 
-- [ ] **M2.6-5.1 Spike.** On your PC with your Pro login, run the same command twice, once as ClaudePet runs it today and once without `--strict-mcp-config` and `--setting-sources ""`:
-  ```
-  echo Reply with ok. | claude -p --output-format stream-json --verbose --tools "" --model haiku
-  ```
-  Write down here: whether the `init` line lists your claude.ai connectors and their status, the input tokens in the `result` line's `usage`, whether a connector tool really answers (ask it to search your mail, with the tool in `--allowedTools`), and what else loads without `--strict-mcp-config` (your own user-scope servers and plugins). Then try `--disallowedTools mcp__claude_ai_<Name>` for one connector and check it is gone from the tool list and the token count drops. Run it on three different days, because of the bugs above.
-  _Done when:_ this doc says yes (with flags and token numbers) or no (and the bullet moves to v0.4, with "add Gmail or Drive as your own MCP server in `mcp.json`" as the way to get them meanwhile).
+Plan: `docs/m2.6/bullet-5-claude-ai-connectors.md` (spike steps and results, assumed mechanism, open questions, worker manifest).
+
+- [ ] **M2.6-5.1 Spike.** On your PC with your Pro login, run ClaudePet's chat flags with and without `--strict-mcp-config` (and `--setting-sources ""`), on three different days. Write down whether the claude.ai connectors load and their status, the input tokens, whether a connector tool really answers, what else loads, and what `--disallowedTools` removes. Steps in the plan file.
+  _Done when:_ the plan file says yes (with flags and token numbers) or no (and the bullet moves to v0.4, with "add Gmail or Drive as your own MCP server in `mcp.json`" as the way to get them meanwhile).
 - [ ] **M2.6-5.2 List them.** If yes: read the claude.ai connector names and status from the `init` line and show them next to the `mcp.json` servers, marked "from claude.ai". ClaudePet never stores their tokens; they stay with Claude Code.
   _Done when:_ a connector set up on claude.ai shows in the list with its status.
 - [ ] **M2.6-5.3 On and off.** The same `connectors.<name>.enabled` setting covers them (default off, since they reach personal mail and files). Off ones are left out through whatever mechanism the spike found.

@@ -4,7 +4,7 @@ Goal: make the compact pet feel like a pet, not a small chat app. When you send 
 
 Scope: visuals and behaviour of the compact box (`ui.compact` on) and the pet only. No new Claude features. The only bridge change is parsing the stage events Claude Code already streams (bullet 2). With `ui.compact` off the full box keeps working as today, and the existing e2e specs keep running with compact off.
 
-Task IDs follow `M2.7-<bullet>.<task>`. One commit per task. Run /ponytail-review once after each bullet (see CLAUDE.md). Start after Milestone 2.6: the stage pill shows 2.6's tool steps (`toolLabel`, the `working` pet state and the tool events from M2.6-2).
+Task IDs follow `M2.7-<bullet>.<task>`. One commit per task. Run the reviewer agent once after each bullet (see CLAUDE.md). Start after Milestone 2.6: the stage pill shows 2.6's tool steps (`toolLabel`, the `working` pet state and the tool events from M2.6-2).
 
 Look: the animated draft at https://claude.ai/artifact/GBDnJ9t2yjNfGE1bHuF5HX (timings) and the Figma section "M2.7 · Prompt flow (documentation)" in "ClaudePet-ChatBars" (colours, radii, type): https://www.figma.com/design/HTnMMqGS3EOUU6k7f6Qh57/ClaudePet-ChatBars?node-id=48-2.
 

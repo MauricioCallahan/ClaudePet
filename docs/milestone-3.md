@@ -2,7 +2,7 @@
 
 Goal: install ClaudePet like any Windows app and have it start with Windows.
 
-Task IDs follow `M3-<bullet>.<task>`. One commit per task. Run /ponytail-review once after each bullet (see CLAUDE.md).
+Task IDs follow `M3-<bullet>.<task>`. One commit per task. Run the reviewer agent once after each bullet (see CLAUDE.md).
 
 **Done when** a fresh Windows PC can follow the README, install the pet, and chat with Claude without opening the Claude app.
 

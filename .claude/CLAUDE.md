@@ -11,6 +11,7 @@ At the beginning of each new session, state "beansbeans-27" in your first respon
 
 ## Planning
 - Tasks live in `docs/milestones/milestone-<N>.md`. Break every milestone bullet into 5 tasks, numbered `M<milestone>-<bullet>.<task>` (e.g. M1-3.2). Tick tasks off as they land.
+- Each bullet's full plan and worker manifest go in `docs/milestones/m<N>/bullet-<b>-<short-name>.md`.
 - Plans for GitHub issues go in `docs/issues/issue-<number>-<short-name>.md`.
 
 ## Implementing a bullet (main session runs this)
@@ -26,6 +27,6 @@ At the beginning of each new session, state "beansbeans-27" in your first respon
 
 ## Verify
 - Each task: `npm test` passes and the task's "done when" works.
-- After the bullet: `npm run e2e` and `npm run e2e:real` pass, then /ponytail-review over `git diff development...HEAD`.
-- Review findings: bugs, security, data loss, crashes get fixed without asking, in one `M1-3 review: <summary>` commit. Everything else: list numbered and ask.
+- After the bullet: `npm run e2e` and `npm run e2e:real` pass, then run the **reviewer** agent on the bullet branch, passing it the workers' reports.
+- Review findings: **Must fix** (bugs, security, data loss, crashes, privacy, broken plan) get fixed without asking, in one `M1-3 review: <summary>` commit. Should fix and Nice to have: list them numbered and ask.
 - A PR is ready only when the `test` check is green. If it fails, fix on the same branch and push again.

@@ -3,7 +3,7 @@ A small desktop companion for Windows that lets you chat with Claude from anywhe
 
 **How it works**
 
-You ──▶ Promptling (Electron) ──▶ Claude Code (headless) ──▶ Claude
+![How Promptling works: you talk to the pet, Promptling passes your message to a hidden Claude Code, which talks to Claude and asks you before it uses a tool or connector](docs/images/how-it-works.png)
 
 Promptling is a front end Pet for Claude Code. 
 

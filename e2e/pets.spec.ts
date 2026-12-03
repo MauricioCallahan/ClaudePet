@@ -4,19 +4,19 @@ import os from 'node:os';
 import path from 'node:path';
 import yazl from 'yazl';
 
-// Installed pets: the pets folder, the built-in pet, ClaudePet's and Codex's folders, the picker, and the fallback.
+// Installed pets: the pets folder, the built-in pet, Promptling's and Codex's folders, the picker, and the fallback.
 test.describe.configure({ mode: 'serial' });
 
 let app: ElectronApplication;
 let pet: Page;
 // One profile and one fake Codex home for the whole file, so a relaunch sees what the last run saved.
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-e2e-'));
-const codexHome = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-codex-')); // never the real ~/.codex
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-e2e-'));
+const codexHome = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-codex-')); // never the real ~/.codex
 fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ ui: { compact: false } })); // these specs test the full box
 const fixture = (id: string) => path.join(__dirname, 'fixtures/pets', id);
 
 async function launch(): Promise<void> {
-  app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env: { ...process.env, CLAUDEPET_BRIDGE: 'fake', CODEX_HOME: codexHome } });
+  app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env: { ...process.env, PROMPTLING_BRIDGE: 'fake', CODEX_HOME: codexHome } });
   await app.firstWindow();
   await expect.poll(() => app.windows().some((p) => p.url().endsWith('pet.html'))).toBe(true);
   pet = app.windows().find((p) => p.url().endsWith('pet.html'))!;
@@ -46,7 +46,7 @@ test('a fresh install has an empty pets folder and shows the built-in pet', asyn
   await expect.poll(shownPet).toBe('pip');
 });
 
-test('pets copied into the ClaudePet and Codex folders appear after Refresh pets', async () => {
+test('pets copied into the Promptling and Codex folders appear after Refresh pets', async () => {
   fs.cpSync(fixture('valid'), path.join(profile, 'pets', 'valid'), { recursive: true });
   fs.cpSync(fixture('extra-fields'), path.join(codexHome, 'pets', 'extra-fields'), { recursive: true });
   fs.cpSync(fixture('broken-json'), path.join(profile, 'pets', 'broken-json'), { recursive: true }); // skipped, not shown

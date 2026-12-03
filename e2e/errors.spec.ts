@@ -22,7 +22,7 @@ async function send(text: string): Promise<void> {
 }
 
 test.beforeAll(async () => {
-  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-e2e-'));
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-e2e-'));
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ ui: { compact: false } })); // these specs test the full box
   const bin = path.join(profile, 'bin');
   fs.mkdirSync(bin);
@@ -30,11 +30,11 @@ test.beforeAll(async () => {
   exe = path.join(bin, 'fake-claude.cmd');
   offline = path.join(profile, 'offline');
   // Idle time: well above a cold cmd + node start (antivirus scans the fresh copy), or replies time out at random.
-  const env = { ...process.env, CLAUDEPET_CLAUDE: exe, CLAUDEPET_IDLE_MS: '10000', FAKE_OFFLINE_FILE: offline };
-  delete (env as NodeJS.ProcessEnv).CLAUDEPET_BRIDGE;
+  const env = { ...process.env, PROMPTLING_CLAUDE: exe, PROMPTLING_IDLE_MS: '10000', FAKE_OFFLINE_FILE: offline };
+  delete (env as NodeJS.ProcessEnv).PROMPTLING_BRIDGE;
   app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env });
   page = await app.firstWindow();
-  await expect(lastReply()).toHaveText(/ClaudePet/);
+  await expect(lastReply()).toHaveText(/Promptling/);
 });
 test.afterAll(async () => {
   await app?.close();

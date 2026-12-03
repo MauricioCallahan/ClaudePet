@@ -126,7 +126,7 @@ test('ROWS follows the Codex row order and frame counts', () => {
 });
 
 test('loadPet reads a pet folder and finds its rows', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-pet-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-pet-'));
   try {
     fs.writeFileSync(path.join(dir, 'pet.json'), JSON.stringify(codexPet));
     fs.writeFileSync(path.join(dir, 'spritesheet.webp'), vp8l(1536, 1872));
@@ -150,7 +150,7 @@ test('fixture: a valid pet loads with all 11 rows', () => {
 });
 test('fixture: a pet with extra fields and only an idle row loads', () => {
   const p = loadPet(fixture('extra-fields'));
-  assert.deepEqual(p.manifest, { id: 'extra-fields', displayName: 'Test extra-fields', description: 'ClaudePet test pet', spritesheetPath: 'spritesheet.png' });
+  assert.deepEqual(p.manifest, { id: 'extra-fields', displayName: 'Test extra-fields', description: 'Promptling test pet', spritesheetPath: 'spritesheet.png' });
   assert.equal(p.rows, 1);
 });
 test('fixture: a broken pet.json is rejected', () => {

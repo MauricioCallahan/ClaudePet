@@ -30,7 +30,7 @@ async function started(): Promise<string[]> {
 const setConnectors = (connectors: object) => fs.writeFileSync(file('settings.json'), JSON.stringify({ ui: { compact: false }, connectors }));
 
 test.beforeAll(async () => {
-  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-e2e-'));
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-e2e-'));
   fs.writeFileSync(file('settings.json'), JSON.stringify({ ui: { compact: false } })); // full box
   fs.writeFileSync(
     file('mcp.json'),
@@ -41,12 +41,12 @@ test.beforeAll(async () => {
       },
     }),
   );
-  const env = { ...process.env, CLAUDEPET_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
-  delete (env as NodeJS.ProcessEnv).CLAUDEPET_BRIDGE;
+  const env = { ...process.env, PROMPTLING_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
+  delete (env as NodeJS.ProcessEnv).PROMPTLING_BRIDGE;
   delete (env as NodeJS.ProcessEnv).ELECTRON_RUN_AS_NODE; // set when run from inside VS Code; the app itself must start as Electron
   app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env });
   page = await app.firstWindow();
-  await expect(lastReply()).toHaveText(/ClaudePet/);
+  await expect(lastReply()).toHaveText(/Promptling/);
 });
 test.afterAll(async () => {
   await app?.close();
@@ -56,9 +56,9 @@ test.afterAll(async () => {
 test('the servers in mcp.json go into mcp-run.json with the approval server, which cannot be replaced', async () => {
   const args = await started();
   expect(flag(args, '--mcp-config')).toBe(path.join('..', 'mcp-run.json')); // relative to cwd, like the prompt file
-  expect(flag(args, '--permission-prompt-tool')).toBe('mcp__claudepet__approve');
+  expect(flag(args, '--permission-prompt-tool')).toBe('mcp__promptling__approve');
   expect(args).toContain('--strict-mcp-config');
-  expect(runServers()).toEqual(['echo', 'broken', 'claudepet']);
+  expect(runServers()).toEqual(['echo', 'broken', 'promptling']);
 });
 
 test('the status of each server is read from the init line, and a failed one is logged without its secrets', async () => {
@@ -81,7 +81,7 @@ test('a failed server is logged once, not on every message', async () => {
 test('turning a server off leaves it out of the next message, with no restart', async () => {
   setConnectors({ echo: { enabled: false } });
   await started();
-  expect(runServers()).toEqual(['broken', 'claudepet']);
+  expect(runServers()).toEqual(['broken', 'promptling']);
 });
 
 test('with every server off, nothing that could ask is left, so no run config is passed', async () => {
@@ -90,7 +90,7 @@ test('with every server off, nothing that could ask is left, so no run config is
   expect(args).not.toContain('--mcp-config');
   setConnectors({}); // and back on
   await started();
-  expect(runServers()).toEqual(['echo', 'broken', 'claudepet']);
+  expect(runServers()).toEqual(['echo', 'broken', 'promptling']);
 });
 
 test('a mcp.json that does not parse gives no servers for now, and the reason is logged once, not on every message', async () => {

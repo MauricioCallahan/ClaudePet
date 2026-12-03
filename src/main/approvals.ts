@@ -50,8 +50,8 @@ const BRIEF = ' The user prefers a one-sentence acknowledgement; explain more or
 export const DENIED = 'The user denied this tool call.' + BRIEF;
 export const STOPPED = 'The reply was stopped before the user answered.'; // Claude never answers this one
 export const TIMED_OUT = 'The user did not answer within 5 minutes, so the tool was not run.' + BRIEF;
-export const RULE_DENIED = 'A rule in ClaudePet settings denies this tool.' + BRIEF;
-export const ANSWER_MS = 5 * 60_000; // below MCP_TOOL_TIMEOUT_MS, so ClaudePet always answers first
+export const RULE_DENIED = 'A rule in Promptling settings denies this tool.' + BRIEF;
+export const ANSWER_MS = 5 * 60_000; // below MCP_TOOL_TIMEOUT_MS, so Promptling always answers first
 
 interface Pending {
   card: string;
@@ -83,7 +83,7 @@ export class Approvals implements ApprovalHost {
       return v;
     });
     return {
-      env: { CLAUDEPET_PIPE: this.pipe.name, CLAUDEPET_TOKEN: token },
+      env: { PROMPTLING_PIPE: this.pipe.name, PROMPTLING_TOKEN: token },
       answered,
       // Stop, New chat, another chat, Quit or the reply ending: its cards are answered deny and go away.
       end: () => {
@@ -146,13 +146,13 @@ export class Approvals implements ApprovalHost {
 }
 
 const MAX_LINE = 1_000_000; // a request carries one tool's input; more than this is refused, not buffered
-const REFUSED: Verdict = { allow: false, message: 'Not a ClaudePet approval request.' };
+const REFUSED: Verdict = { allow: false, message: 'Not a Promptling approval request.' };
 
 // One pipe for the app's life; each reply gets its own token, valid only while that reply runs.
 // Any local process can connect to the pipe, so a request without a live token is denied.
 export class ApprovalPipe {
   readonly name =
-    process.platform === 'win32' ? `\\\\.\\pipe\\claudepet-${crypto.randomBytes(8).toString('hex')}` : path.join(os.tmpdir(), `claudepet-${crypto.randomBytes(8).toString('hex')}.sock`);
+    process.platform === 'win32' ? `\\\\.\\pipe\\promptling-${crypto.randomBytes(8).toString('hex')}` : path.join(os.tmpdir(), `promptling-${crypto.randomBytes(8).toString('hex')}.sock`);
   private handlers = new Map<string, Handler>();
   private sockets = new Set<net.Socket>();
   private server = net.createServer((socket) => {
@@ -210,7 +210,7 @@ export class ApprovalPipe {
       const req: ApprovalRequest = { toolName: m.tool_name, input: m.input ?? {}, toolUseId: typeof m.tool_use_id === 'string' ? m.tool_use_id : undefined };
       handler(req).then(
         (v) => reply(toVerdict(v)),
-        () => reply({ allow: false, message: 'ClaudePet could not ask about this tool.' }),
+        () => reply({ allow: false, message: 'Promptling could not ask about this tool.' }),
       );
     });
   }

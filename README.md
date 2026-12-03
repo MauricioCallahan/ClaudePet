@@ -1,13 +1,13 @@
-# ClaudePet
+# Promptling
 A small desktop companion for Windows that lets you chat with Claude from anywhere, without opening the Claude app or a browser.
 
 **How it works**
 
-You ──▶ ClaudePet (Electron) ──▶ Claude Code (headless) ──▶ Claude
+You ──▶ Promptling (Electron) ──▶ Claude Code (headless) ──▶ Claude
 
-ClaudePet is a front end Pet for Claude Code. 
+Promptling is a front end Pet for Claude Code. 
 
-It runs Claude runs in the background, signing in with your existing Claude Pro or Max plan, so you don’t need an API key. Chats started in ClaudePet are saved on your PC and do not appear in claude.ai.
+It runs Claude runs in the background, signing in with your existing Claude Pro or Max plan, so you don’t need an API key. Chats started in Promptling are saved on your PC and do not appear in claude.ai.
 
 # Requirements
 - Windows 10 or 11
@@ -17,18 +17,18 @@ It runs Claude runs in the background, signing in with your existing Claude Pr
 
 ## Adding a pet
 
-ClaudePet comes with Pip. To add another pet, use any of these:
+Promptling comes with Pip. To add another pet, use any of these:
 
-- **Install a zip:** open the **Chats** tray menu and choose **Pet → Install pet from zip…** (or use the same button in **Pet → Choose pet…**), then pick the `.zip` or `.claudepet` file. You can also drop the zip onto the pet or the picker. The pet is installed and shown at once. If it is already installed you are asked before it is replaced, and a zip that isn't a valid pet is reported in a tray message and in `pets.log`.
+- **Install a zip:** open the **Chats** tray menu and choose **Pet → Install pet from zip…** (or use the same button in **Pet → Choose pet…**), then pick the `.zip` or `.promptling` file. You can also drop the zip onto the pet or the picker. The pet is installed and shown at once. If it is already installed you are asked before it is replaced, and a zip that isn't a valid pet is reported in a tray message and in `pets.log`.
 
-- **Copy its folder** into `%APPDATA%\ClaudePet\pets\` (the folder name must be the pet's `id`).
-- **Use Codex's installer:** `npx codex-pets add <id>`. ClaudePet also reads Codex's pets folder (`%CODEX_HOME%\pets\`, or `%USERPROFILE%\.codex\pets\`) but never changes it.
+- **Copy its folder** into `%APPDATA%\Promptling\pets\` (the folder name must be the pet's `id`).
+- **Use Codex's installer:** `npx codex-pets add <id>`. Promptling also reads Codex's pets folder (`%CODEX_HOME%\pets\`, or `%USERPROFILE%\.codex\pets\`) but never changes it.
 
-Then open the **Chats** tray menu, choose **Pet → Refresh pets**, and pick the pet in **Pet → Choose pet…**. A folder that isn't a valid pet is skipped, and the reason is written to `%APPDATA%\ClaudePet\pets.log`.
+Then open the **Chats** tray menu, choose **Pet → Refresh pets**, and pick the pet in **Pet → Choose pet…**. A folder that isn't a valid pet is skipped, and the reason is written to `%APPDATA%\Promptling\pets.log`.
 
 ## Pet format
 
-ClaudePet pets use the same package format as Codex Pets, so a Codex pet folder or zip works as is.
+Promptling pets use the same package format as Codex Pets, so a Codex pet folder or zip works as is.
 
 ### Layout
 
@@ -41,7 +41,7 @@ pets/
     spritesheet.webp
 ```
 
-Built-in pets live in `assets/pets/`, installed pets in `%APPDATA%\ClaudePet\pets\`.
+Built-in pets live in `assets/pets/`, installed pets in `%APPDATA%\Promptling\pets\`.
 
 ### pet.json
 
@@ -61,7 +61,7 @@ Built-in pets live in `assets/pets/`, installed pets in `%APPDATA%\ClaudePet\pet
 | `description` | no | Text; empty if missing. |
 | `spritesheetPath` | yes | Path to the sprite sheet, relative to the pet folder, ending in `.png` or `.webp`. It may not be absolute or contain a `..` segment, so it always stays inside the folder. |
 
-Any other field is ignored. Codex pets add `"spriteVersionNumber": 2` and `"kind": "object"`; ClaudePet reads neither (the sheet's size tells the version).
+Any other field is ignored. Codex pets add `"spriteVersionNumber": 2` and `"kind": "object"`; Promptling reads neither (the sheet's size tells the version).
 
 ### Sprite sheet
 
@@ -69,11 +69,11 @@ One transparent PNG or WebP file, at most 20 MiB. It is a grid of 192x208-pixel 
 
 - Codex v1 sheets have 9 rows: 1536x1872.
 - Codex v2 sheets have 11 rows: 1536x2288.
-- ClaudePet also accepts fewer rows (any height that is a whole number of 208-px rows, 1 to 11). A missing row is a missing state, and the pet shows idle instead.
+- Promptling also accepts fewer rows (any height that is a whole number of 208-px rows, 1 to 11). A missing row is a missing state, and the pet shows idle instead.
 
 Rows, top to bottom, with Codex's frame counts and per-frame timings:
 
-| Row | State | Frames | Frame durations (ms) | Plays | Used by ClaudePet for |
+| Row | State | Frames | Frame durations (ms) | Plays | Used by Promptling for |
 |---:|---|---:|---|---|---|
 | 0 | idle | 6 | 280, 110, 110, 140, 140, 320 | loop | idle |
 | 1 | running-right | 8 | 120 each, last 220 | loop | working (Claude is using a tool) |
@@ -91,9 +91,9 @@ Rows 9 and 10 exist only in v2 sheets: sixteen still poses looking clockwise fro
 
 ## Tool approvals
 
-Web search and web fetch run without asking. Any other tool Claude wants to use in a pet chat shows a card above the input: **Allow once**, **Allow for this chat** (until ClaudePet quits) or **Deny**. Enter allows once and Esc denies. While a card is open the pet waits, and if the box is hidden a tray message says Claude is waiting. A card with no answer after 5 minutes is denied, as are open cards when you press Stop, start a new chat or quit. A tool you or a rule deny never fails the reply: Claude is told and carries on.
+Web search and web fetch run without asking. Any other tool Claude wants to use in a pet chat shows a card above the input: **Allow once**, **Allow for this chat** (until Promptling quits) or **Deny**. Enter allows once and Esc denies. While a card is open the pet waits, and if the box is hidden a tray message says Claude is waiting. A card with no answer after 5 minutes is denied, as are open cards when you press Stop, start a new chat or quit. A tool you or a rule deny never fails the reply: Claude is told and carries on.
 
-Rules in `%APPDATA%\ClaudePet\settings.json` decide before any card shows. A rule is `"allow"`, `"ask"` or `"deny"`, for one tool or, with `mcp__<server>`, for every tool of an MCP server:
+Rules in `%APPDATA%\Promptling\settings.json` decide before any card shows. A rule is `"allow"`, `"ask"` or `"deny"`, for one tool or, with `mcp__<server>`, for every tool of an MCP server:
 
 ```json
 { "tools": { "approval": { "WebFetch": "ask", "mcp__github": "allow", "mcp__github__create_issue": "ask" } } }
@@ -101,7 +101,7 @@ Rules in `%APPDATA%\ClaudePet\settings.json` decide before any card shows. A rul
 
 ## Your MCP servers
 
-Put your own [MCP](https://modelcontextprotocol.io) servers in `%APPDATA%\ClaudePet\mcp.json`, in the same shape as Claude Code's `.mcp.json`, so the example in a server's README pastes straight in. A server is a local program (`command`, `args`, `env`) or a web address (`"type": "http"` or `"sse"`, `url`, `headers`):
+Put your own [MCP](https://modelcontextprotocol.io) servers in `%APPDATA%\Promptling\mcp.json`, in the same shape as Claude Code's `.mcp.json`, so the example in a server's README pastes straight in. A server is a local program (`command`, `args`, `env`) or a web address (`"type": "http"` or `"sse"`, `url`, `headers`):
 
 ```json
 {
@@ -112,14 +112,14 @@ Put your own [MCP](https://modelcontextprotocol.io) servers in `%APPDATA%\Claude
 }
 ```
 
-On Windows, a server that starts with `npx` (a `.cmd` file, not a program) may show as `failed` in `bridge.log` (in the same folder); if it does, try `"command": "cmd", "args": ["/c", "npx", …]`. A name uses lowercase letters, digits, `-` and single `_`, and can't be `claudepet`. Prefer `${VAR}` (read from your environment) over pasting a token into the file. A server whose tools ask first shows the same approval card as any other tool, and the rules above work with its name (`mcp__files`).
+On Windows, a server that starts with `npx` (a `.cmd` file, not a program) may show as `failed` in `bridge.log` (in the same folder); if it does, try `"command": "cmd", "args": ["/c", "npx", …]`. A name uses lowercase letters, digits, `-` and single `_`, and can't be `promptling`. Prefer `${VAR}` (read from your environment) over pasting a token into the file. A server whose tools ask first shows the same approval card as any other tool, and the rules above work with its name (`mcp__files`).
 
 ## Known issues
-- The chat box opens as a small bar under the pet and grows into the chat as you talk. If you prefer the full-size box, set `"ui": { "compact": false }` in `%APPDATA%\ClaudePet\settings.json` and restart.
-- ClaudePet claims **Ctrl+,** while it runs, so apps that use it for their own Settings (for example VS Code) lose that shortcut. To use another key, set `"hotkey"` (an [Electron accelerator](https://www.electronjs.org/docs/latest/api/accelerator), e.g. `"Alt+Space"`) in `%APPDATA%\ClaudePet\settings.json` and restart. A settings panel will replace this in v0.2.
+- The chat box opens as a small bar under the pet and grows into the chat as you talk. If you prefer the full-size box, set `"ui": { "compact": false }` in `%APPDATA%\Promptling\settings.json` and restart.
+- Promptling claims **Ctrl+,** while it runs, so apps that use it for their own Settings (for example VS Code) lose that shortcut. To use another key, set `"hotkey"` (an [Electron accelerator](https://www.electronjs.org/docs/latest/api/accelerator), e.g. `"Alt+Space"`) in `%APPDATA%\Promptling\settings.json` and restart. A settings panel will replace this in v0.2.
 
 ## License
 
 [MIT](LICENSE) © 2026 Mauricio Callahan
 
-ClaudePet is an independent project and is not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic. Use of Claude through ClaudePet is subject to Anthropic's terms.
+Promptling is an independent project and is not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic. Use of Claude through Promptling is subject to Anthropic's terms.

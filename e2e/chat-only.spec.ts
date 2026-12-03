@@ -23,13 +23,13 @@ async function started(): Promise<{ args: string[]; cwd: string }> {
 }
 
 test.beforeAll(async () => {
-  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-e2e-'));
+  profile = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-e2e-'));
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ ui: { compact: false } })); // these specs test the full box
-  const env = { ...process.env, CLAUDEPET_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
-  delete (env as NodeJS.ProcessEnv).CLAUDEPET_BRIDGE;
+  const env = { ...process.env, PROMPTLING_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
+  delete (env as NodeJS.ProcessEnv).PROMPTLING_BRIDGE;
   app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env });
   page = await app.firstWindow();
-  await expect(lastReply()).toHaveText(/ClaudePet/);
+  await expect(lastReply()).toHaveText(/Promptling/);
 });
 test.afterAll(async () => {
   await app?.close();
@@ -75,7 +75,7 @@ test('chat mode replaces the coding prompt with the pet prompt plus the custom i
   const file = args[args.indexOf('--system-prompt-file') + 1];
   expect(path.isAbsolute(file)).toBe(false); // the shell command line must not depend on the profile path
   const prompt = fs.readFileSync(path.resolve(cwd, file), 'utf8');
-  expect(prompt).toContain('ClaudePet');
+  expect(prompt).toContain('Promptling');
   expect(prompt).toContain('Always end with a paw print.');
   expect(fs.readdirSync(cwd)).toEqual([]);
 });

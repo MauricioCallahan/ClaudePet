@@ -18,6 +18,18 @@ import { initPicker, openPicker, pickerChanged, pickerWindow, type PickerItem } 
 import { builtInPetsDir, ensurePetsDir, logPets, petsTmpDir, pickPet, scanPets, userPetsDir, type PetScan } from './pets';
 import { installPet, readPetZip } from './petZip';
 import { createTray, destroyTray, notify, refreshTray } from './tray';
+import { migrateFromClaudePet } from './migrate';
+
+// Before anything reads userData: carry the old ClaudePet folder (chats, settings, pets) and its transcripts over.
+const migration = migrateFromClaudePet(
+  app.getPath('appData'),
+  app.getPath('userData'),
+  path.join(app.getPath('appData'), app.getName()),
+  process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'),
+);
+if (migration.userData !== app.getPath('userData')) app.setPath('userData', migration.userData);
+if (migration.moved.length) console.log(`Moved ClaudePet data: ${migration.moved.join(', ')}`);
+if (migration.error) console.error(`ClaudePet data not moved, trying again next launch: ${migration.error}`);
 
 let win: BrowserWindow | null = null;
 let isQuitting = false;
@@ -177,7 +189,7 @@ const approvals = new Approvals(
   { command: process.execPath, args: [path.join(__dirname, '../approval/server.js')] },
   (card) => {
     win?.webContents.send('approval:show', card ?? null);
-    if (card && card.id !== shownCard && !win?.isVisible()) notify('Claude is waiting', 'Claude wants to use a tool. Open ClaudePet to allow or deny it.');
+    if (card && card.id !== shownCard && !win?.isVisible()) notify('Claude is waiting', 'Claude wants to use a tool. Open Promptling to allow or deny it.');
     mood.event(card ? 'ask' : 'answer');
     shownCard = card?.id;
   },
@@ -232,9 +244,9 @@ function onMcpStatus(list: McpStatus[]): void {
   }
 }
 
-// CLAUDEPET_BRIDGE=fake keeps the echo bridge for e2e tests and UI work without spending usage.
+// PROMPTLING_BRIDGE=fake keeps the echo bridge for e2e tests and UI work without spending usage.
 const bridge: Bridge =
-  process.env.CLAUDEPET_BRIDGE === 'fake'
+  process.env.PROMPTLING_BRIDGE === 'fake'
     ? new FakeBridge()
     : new ClaudeBridge({
         exe: claudePath,
@@ -267,7 +279,7 @@ const bridge: Bridge =
         },
         promptFile: path.join(app.getPath('userData'), 'system-prompt.md'),
         // Long, because Code mode (v0.3) runs tools that print nothing for minutes; e2e sets it short.
-        idleMs: Number(process.env.CLAUDEPET_IDLE_MS) || 15 * 60_000,
+        idleMs: Number(process.env.PROMPTLING_IDLE_MS) || 15 * 60_000,
       });
 let inflight: AbortController | null = null;
 let replyChat = ''; // the chat the running reply belongs to
@@ -428,7 +440,7 @@ async function installPetFromZip(zipPath: string): Promise<void> {
 // Picker button and tray item: choose a zip, then install it.
 async function installPetDialog(): Promise<void> {
   const parent = pickerWindow();
-  const opts = { title: 'Install pet from zip', properties: ['openFile' as const], filters: [{ name: 'Pet zip', extensions: ['zip', 'claudepet'] }] };
+  const opts = { title: 'Install pet from zip', properties: ['openFile' as const], filters: [{ name: 'Pet zip', extensions: ['zip', 'promptling'] }] };
   const { canceled, filePaths } = await (parent ? dialog.showOpenDialog(parent, opts) : dialog.showOpenDialog(opts));
   if (!canceled && filePaths[0]) await installPetFromZip(filePaths[0]);
 }
@@ -496,7 +508,7 @@ export function registerHotkey(accel: string): boolean {
     hotkey = accel;
   } else {
     console.error(`Could not register ${accel}: invalid or used by another app`);
-    notify('Hotkey unavailable', `${accel} is invalid or used by another app. Use the tray icon to open ClaudePet.`);
+    notify('Hotkey unavailable', `${accel} is invalid or used by another app. Use the tray icon to open Promptling.`);
   }
   return ok;
 }

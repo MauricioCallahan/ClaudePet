@@ -5,7 +5,7 @@ import path from 'node:path';
 import { loadPet, type Pet } from './petFormat';
 import { DEFAULT_PET_ID } from './settings';
 
-// Installed pets, one folder per pet named after its id: %APPDATA%\ClaudePet\pets\<id>\.
+// Installed pets, one folder per pet named after its id: %APPDATA%\Promptling\pets\<id>\.
 export const userPetsDir = () => path.join(app.getPath('userData'), 'pets');
 
 // Where a zip install unpacks before it is renamed into the pets folder.
@@ -24,14 +24,14 @@ export function ensurePetsDir(): void {
 // Shipped with the app and read in place, like assets/tray.ico.
 export const builtInPetsDir = path.join(__dirname, '../../assets/pets');
 
-// Where `npx codex-pets add` puts pets. ClaudePet only ever reads it.
+// Where `npx codex-pets add` puts pets. Promptling only ever reads it.
 export const codexPetsDir = (env: NodeJS.ProcessEnv, home: string) => path.join(env.CODEX_HOME || path.join(home, '.codex'), 'pets');
 
 export type PetSource = 'built-in' | 'user' | 'codex';
 export type ListedPet = Pet & { source: PetSource };
 export type PetScan = { pets: ListedPet[]; skipped: { dir: string; reason: string }[] };
 
-// Sources in priority order: the first copy of an id wins, so nothing replaces a built-in pet and ClaudePet's copy beats Codex's.
+// Sources in priority order: the first copy of an id wins, so nothing replaces a built-in pet and Promptling's copy beats Codex's.
 export function listPets(sources: { dir: string; source: PetSource }[]): PetScan {
   const pets: ListedPet[] = [];
   const skipped: PetScan['skipped'] = [];
@@ -48,11 +48,11 @@ export function listPets(sources: { dir: string; source: PetSource }[]): PetScan
       const d = path.join(dir, name);
       try {
         const p = loadPet(d);
-        // ClaudePet installs a pet into <id>\; Codex's folder is only read, and its installer may name folders its own way.
+        // Promptling installs a pet into <id>\; Codex's folder is only read, and its installer may name folders its own way.
         if (source !== 'codex' && p.manifest.id !== name) throw new Error(`the folder name "${name}" does not match its id "${p.manifest.id}"`);
         const { id } = p.manifest;
         const first = pets.find((q) => q.manifest.id === id);
-        if (first) throw new Error(first.source === 'built-in' ? `"${id}" is a built-in pet` : `the ClaudePet copy of "${id}" is used instead`);
+        if (first) throw new Error(first.source === 'built-in' ? `"${id}" is a built-in pet` : `the Promptling copy of "${id}" is used instead`);
         pets.push({ ...p, source });
       } catch (err) {
         skipped.push({ dir: d, reason: (err as Error).message });
@@ -73,7 +73,7 @@ export function scanPets(): PetScan {
   return scan;
 }
 
-// To the console and to %APPDATA%\ClaudePet\pets.log, so an installed app can still say why a pet didn't show.
+// To the console and to %APPDATA%\Promptling\pets.log, so an installed app can still say why a pet didn't show.
 export function logPets(line: string): void {
   console.error(line);
   try {

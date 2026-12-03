@@ -7,12 +7,12 @@ import { execFileSync } from 'node:child_process';
 // Processes running now with this name and a command line like the pattern (PowerShell's own line never has the name).
 const running = (name: string, like: string) =>
   Number(execFileSync('powershell', ['-NoProfile', '-Command', `@(Get-CimInstance Win32_Process -Filter "Name='${name}'" | Where-Object { $_.CommandLine -like '${like}' }).Count`], { encoding: 'utf8' }).trim());
-// The approval server is ClaudePet.exe (electron.exe here) in Node mode; the fake claude runs under node.
+// The approval server is Promptling.exe (electron.exe here) in Node mode; the fake claude runs under node.
 const servers = () => running('electron.exe', '*approval*server.js*');
 const fakeClaudes = () => running('node.exe', '*fake-claude.js*');
 
 // Approvals with the fake claude CLI: "/approve WebFetch [Bash]" calls those tools at once and asks through
-// ClaudePet's approval server, the way claude does. WebFetch has an ask rule so the server is passed.
+// Promptling's approval server, the way claude does. WebFetch has an ask rule so the server is passed.
 test.describe.configure({ mode: 'serial' });
 
 for (const compact of [false, true]) {
@@ -22,16 +22,16 @@ for (const compact of [false, true]) {
     let profile: string;
 
     test.beforeAll(async () => {
-      profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claudepet-e2e-'));
+      profile = fs.mkdtempSync(path.join(os.tmpdir(), 'promptling-e2e-'));
       fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ ui: { compact }, tools: { approval: { WebFetch: 'ask' } } }));
-      const env = { ...process.env, CLAUDEPET_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
-      delete (env as NodeJS.ProcessEnv).CLAUDEPET_BRIDGE;
+      const env = { ...process.env, PROMPTLING_CLAUDE: path.join(__dirname, 'fixtures', 'fake-claude.cmd') };
+      delete (env as NodeJS.ProcessEnv).PROMPTLING_BRIDGE;
       delete (env as NodeJS.ProcessEnv).ELECTRON_RUN_AS_NODE; // set when run from inside VS Code; the app itself must start as Electron
       app = await _electron.launch({ args: ['.', `--user-data-dir=${profile}`], env });
       page = await app.firstWindow();
       await page.emulateMedia({ reducedMotion: 'reduce' });
       if (compact) await expect.poll(() => page.evaluate(() => document.body.dataset.mode)).toBe('collapsed');
-      else await expect(page.locator('#messages .msg.claude').last()).toHaveText(/ClaudePet/);
+      else await expect(page.locator('#messages .msg.claude').last()).toHaveText(/Promptling/);
     });
     test.afterAll(async () => {
       await app?.close();
@@ -83,7 +83,7 @@ for (const compact of [false, true]) {
       if (compact) expect(await page.evaluate(() => document.body.dataset.mode)).toBe('chat'); // Esc did not also collapse
     });
 
-    // The two calls reach ClaudePet in either order, so the test follows whichever card comes first.
+    // The two calls reach Promptling in either order, so the test follows whichever card comes first.
     test('two requests at once show one after the other', async () => {
       await ask('/approve WebFetch Bash');
       const titles = ['Claude wants to read example.com', 'Claude wants to use Bash'];

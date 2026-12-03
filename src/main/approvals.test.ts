@@ -52,9 +52,9 @@ test('two requests at once show one card at a time, counted 1 of 2 then 2 of 2',
   const { pipe, approvals, shown, until, last } = await setup();
   try {
     const s = approvals.begin('chat');
-    const a = request(pipe, s.env.CLAUDEPET_TOKEN, 'WebFetch', 'ta');
+    const a = request(pipe, s.env.PROMPTLING_TOKEN, 'WebFetch', 'ta');
     await until(() => !!last());
-    const b = request(pipe, s.env.CLAUDEPET_TOKEN, 'Bash', 'tb');
+    const b = request(pipe, s.env.PROMPTLING_TOKEN, 'Bash', 'tb');
     await until(() => last()?.total === 2);
     assert.deepEqual({ ...last(), id: '' }, { id: '', toolName: 'WebFetch', input: { n: 'ta' }, index: 1, total: 2 });
     assert.equal(approvals.answer(last()!.id, 'once'), true);
@@ -77,7 +77,7 @@ test('only the card on screen can be answered, with a known answer', async () =>
   const { pipe, approvals, until, last } = await setup();
   try {
     const s = approvals.begin('chat');
-    const a = request(pipe, s.env.CLAUDEPET_TOKEN, 'WebFetch', 'ta');
+    const a = request(pipe, s.env.PROMPTLING_TOKEN, 'WebFetch', 'ta');
     await until(() => !!last());
     const id = last()!.id;
     for (const [card, ans] of [['made-up', 'once'], [id, 'always'], [id, undefined], [undefined, 'once']] as const) assert.equal(approvals.answer(card, ans), false);
@@ -94,12 +94,12 @@ test('ending the reply denies its open cards and removes them', async () => {
   const { pipe, approvals, until, last } = await setup();
   try {
     const s = approvals.begin('chat');
-    const a = request(pipe, s.env.CLAUDEPET_TOKEN, 'WebFetch', 'ta');
+    const a = request(pipe, s.env.PROMPTLING_TOKEN, 'WebFetch', 'ta');
     await until(() => !!last());
     s.end();
     assert.deepEqual(await a, { allow: false, message: STOPPED });
     assert.equal(last(), undefined);
-    assert.equal((await request(pipe, s.env.CLAUDEPET_TOKEN, 'WebFetch', 'tb') as { allow: boolean }).allow, false); // the token is dead
+    assert.equal((await request(pipe, s.env.PROMPTLING_TOKEN, 'WebFetch', 'tb') as { allow: boolean }).allow, false); // the token is dead
   } finally {
     pipe.dispose();
   }
@@ -109,8 +109,8 @@ test('an allow or deny rule answers at once, with no card', async () => {
   const { pipe, approvals, shown } = await setup({ rules: { Bash: 'allow', mcp__github: 'deny' } });
   try {
     const s = approvals.begin('chat');
-    assert.deepEqual(await request(pipe, s.env.CLAUDEPET_TOKEN, 'Bash', 'ta'), { allow: true });
-    assert.deepEqual(await request(pipe, s.env.CLAUDEPET_TOKEN, 'mcp__github__create_issue', 'tb'), { allow: false, message: RULE_DENIED });
+    assert.deepEqual(await request(pipe, s.env.PROMPTLING_TOKEN, 'Bash', 'ta'), { allow: true });
+    assert.deepEqual(await request(pipe, s.env.PROMPTLING_TOKEN, 'mcp__github__create_issue', 'tb'), { allow: false, message: RULE_DENIED });
     assert.deepEqual(shown, []);
     assert.deepEqual([...s.answered], ['ta', 'tb']); // a rule's deny is an answer, not a tool that is off
     s.end();
@@ -123,26 +123,26 @@ test('Allow for this chat lets the same tool through in that chat only, and forg
   const { pipe, approvals, shown, until, last } = await setup();
   try {
     const one = approvals.begin('one');
-    const first = request(pipe, one.env.CLAUDEPET_TOKEN, 'Bash', 'ta');
+    const first = request(pipe, one.env.PROMPTLING_TOKEN, 'Bash', 'ta');
     await until(() => !!last());
     approvals.answer(last()!.id, 'chat');
     assert.deepEqual(await first, { allow: true });
     const cards = shown.length;
-    assert.deepEqual(await request(pipe, one.env.CLAUDEPET_TOKEN, 'Bash', 'tb'), { allow: true }); // no card this time
+    assert.deepEqual(await request(pipe, one.env.PROMPTLING_TOKEN, 'Bash', 'tb'), { allow: true }); // no card this time
     assert.equal(shown.length, cards);
     one.end();
     const next = approvals.begin('one'); // the next message in the same chat still remembers
-    assert.deepEqual(await request(pipe, next.env.CLAUDEPET_TOKEN, 'Bash', 'tc'), { allow: true });
+    assert.deepEqual(await request(pipe, next.env.PROMPTLING_TOKEN, 'Bash', 'tc'), { allow: true });
     next.end();
     const other = approvals.begin('two'); // another chat asks again
-    const asked = request(pipe, other.env.CLAUDEPET_TOKEN, 'Bash', 'td');
+    const asked = request(pipe, other.env.PROMPTLING_TOKEN, 'Bash', 'td');
     await until(() => !!last());
     approvals.answer(last()!.id, 'deny');
     assert.equal(((await asked) as { allow: boolean }).allow, false);
     other.end();
     approvals.forget('one');
     const again = approvals.begin('one');
-    const forgotten = request(pipe, again.env.CLAUDEPET_TOKEN, 'Bash', 'te');
+    const forgotten = request(pipe, again.env.PROMPTLING_TOKEN, 'Bash', 'te');
     await until(() => !!last());
     again.end();
     assert.deepEqual(await forgotten, { allow: false, message: STOPPED });
@@ -155,10 +155,10 @@ test('Allow for this chat also lets a waiting call of the same tool through', as
   const { pipe, approvals, until, last } = await setup();
   try {
     const s = approvals.begin('chat');
-    const a = request(pipe, s.env.CLAUDEPET_TOKEN, 'Bash', 'ta');
+    const a = request(pipe, s.env.PROMPTLING_TOKEN, 'Bash', 'ta');
     await until(() => !!last());
-    const b = request(pipe, s.env.CLAUDEPET_TOKEN, 'Bash', 'tb');
-    const c = request(pipe, s.env.CLAUDEPET_TOKEN, 'WebFetch', 'tc');
+    const b = request(pipe, s.env.PROMPTLING_TOKEN, 'Bash', 'tb');
+    const c = request(pipe, s.env.PROMPTLING_TOKEN, 'WebFetch', 'tc');
     await until(() => last()?.total === 3);
     approvals.answer(last()!.id, 'chat');
     assert.deepEqual(await a, { allow: true });
@@ -176,7 +176,7 @@ test('no answer in time is a deny, and the card goes away', async () => {
   const { pipe, approvals, until, last } = await setup({ answerMs: 50 });
   try {
     const s = approvals.begin('chat');
-    const a = request(pipe, s.env.CLAUDEPET_TOKEN, 'Bash', 'ta');
+    const a = request(pipe, s.env.PROMPTLING_TOKEN, 'Bash', 'ta');
     await until(() => !!last());
     assert.deepEqual(await a, { allow: false, message: TIMED_OUT });
     assert.equal(last(), undefined);

@@ -45,7 +45,7 @@ test('the approval server forwards each request with its token and answers allow
     seen.push(req);
     return req.toolName === 'WebFetch' ? { allow: true } : { allow: false, message: 'You said no.' };
   });
-  const s = startServer({ CLAUDEPET_PIPE: pipe.name, CLAUDEPET_TOKEN: token });
+  const s = startServer({ PROMPTLING_PIPE: pipe.name, PROMPTLING_TOKEN: token });
   try {
     const init = await s.call('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
     assert.equal(init.result.protocolVersion, '2025-06-18');
@@ -70,9 +70,9 @@ test('a wrong or closed token, or no pipe at all, is a deny', async () => {
   await pipe.listen();
   let asked = 0;
   const token = pipe.open(async () => (asked++, { allow: true }));
-  const wrong = startServer({ CLAUDEPET_PIPE: pipe.name, CLAUDEPET_TOKEN: 'not-the-token' });
-  const right = startServer({ CLAUDEPET_PIPE: pipe.name, CLAUDEPET_TOKEN: token });
-  const gone = startServer({ CLAUDEPET_PIPE: pipe.name + '-missing', CLAUDEPET_TOKEN: token });
+  const wrong = startServer({ PROMPTLING_PIPE: pipe.name, PROMPTLING_TOKEN: 'not-the-token' });
+  const right = startServer({ PROMPTLING_PIPE: pipe.name, PROMPTLING_TOKEN: token });
+  const gone = startServer({ PROMPTLING_PIPE: pipe.name + '-missing', PROMPTLING_TOKEN: token });
   try {
     const req = { tool_name: 'WebFetch', input: {} };
     assert.equal((await wrong.approve(req)).behavior, 'deny');
@@ -88,7 +88,7 @@ test('a wrong or closed token, or no pipe at all, is a deny', async () => {
 });
 
 test('the approval server exits when Claude Code closes its stdin', async () => {
-  const s = startServer({ CLAUDEPET_PIPE: 'x', CLAUDEPET_TOKEN: 'y' });
+  const s = startServer({ PROMPTLING_PIPE: 'x', PROMPTLING_TOKEN: 'y' });
   const code = new Promise((r) => s.child.once('exit', r));
   s.child.stdin.end();
   assert.equal(await code, 0);

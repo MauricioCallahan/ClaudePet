@@ -6,29 +6,7 @@ A small desktop companion for Windows that lets you chat with Claude from anywhe
 
 ## How it works
 
-```mermaid
-flowchart LR
-  you([You]) -->|Ctrl+, or tray| pet
-
-  subgraph app["Promptling app"]
-    pet["Pet + chat box<br/>where you type and read"]
-    card["Approval card<br/>you allow or deny"]
-  end
-
-  subgraph cc["Claude Code (hidden)"]
-    cli["claude -p<br/>runs your message"]
-    tools["Web tools<br/>+ your MCP servers"]
-  end
-
-  pet -->|your message| cli
-  cli -->|reply streams back| pet
-  cli <-->|uses| tools
-  cli -.->|asks before a tool or connector| card
-  card -.->|allow / deny| cli
-  cli <-->|Pro / Max sign-in| claude(("Claude"))
-```
-
-Arrows: `→` one-way, `↔` two-way, dashed = tool approval.
+![How Promptling works: you talk to the pet, Promptling passes your message to a hidden Claude Code, which talks to Claude and asks you before it uses a tool or connector](docs/images/how-it-works.png)
 
 Promptling is a front end for Claude Code. It runs Claude Code in the background, signed in with your existing Claude Pro or Max plan, so you don't need an API key. Chats started in Promptling are saved on your PC and do not appear in claude.ai.
 
